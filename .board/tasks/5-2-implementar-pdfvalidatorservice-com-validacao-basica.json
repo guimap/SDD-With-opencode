@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "5.2",
+  "title": "Implementar PdfValidatorService com validação básica",
+  "rawText": "5.2 Implementar PdfValidatorService com validação básica",
+  "section": "Serviços Principais",
+  "description": "Implementar PdfValidatorService com validação básica",
+  "dependsOn": [
+    "4.1",
+    "4.2",
+    "4.3",
+    "4.4"
+  ],
+  "blocks": [
+    "5.3"
+  ],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/5-2-implementar-pdfvalidatorservice-com-validacao-basica.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

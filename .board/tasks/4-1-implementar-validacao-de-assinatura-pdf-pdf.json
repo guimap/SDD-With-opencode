@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "4.1",
+  "title": "Implementar validação de assinatura PDF (%PDF-)",
+  "rawText": "4.1 Implementar validação de assinatura PDF (%PDF-)",
+  "section": "Validação PDF",
+  "description": "Implementar validação de assinatura PDF (%PDF-)",
+  "dependsOn": [
+    "2.4"
+  ],
+  "blocks": [
+    "4.2",
+    "4.3",
+    "4.4",
+    "5.2",
+    "7.2"
+  ],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/4-1-implementar-validacao-de-assinatura-pdf-pdf.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

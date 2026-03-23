@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "8.2",
+  "title": "Configurar variables.tf com parâmetros",
+  "rawText": "8.2 Configurar variables.tf com parâmetros",
+  "section": "Infra Terraform",
+  "description": "Configurar variables.tf com parâmetros",
+  "dependsOn": [
+    "8.1"
+  ],
+  "blocks": [
+    "8.3",
+    "9.4"
+  ],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/8-2-configurar-variables-tf-com-parametros.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

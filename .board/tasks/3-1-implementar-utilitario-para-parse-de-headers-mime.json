@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "3.1",
+  "title": "Implementar utilitário para parse de headers MIME",
+  "rawText": "3.1 Implementar utilitário para parse de headers MIME",
+  "section": "Parser MIME",
+  "description": "Implementar utilitário para parse de headers MIME",
+  "dependsOn": [
+    "2.1",
+    "2.4"
+  ],
+  "blocks": [
+    "3.2",
+    "3.3",
+    "5.1",
+    "7.1"
+  ],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/3-1-implementar-utilitario-para-parse-de-headers-mime.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

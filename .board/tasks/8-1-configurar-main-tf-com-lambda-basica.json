@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "8.1",
+  "title": "Configurar main.tf com Lambda básica",
+  "rawText": "8.1 Configurar main.tf com Lambda básica",
+  "section": "Infra Terraform",
+  "description": "Configurar main.tf com Lambda básica",
+  "dependsOn": [],
+  "blocks": [
+    "8.2",
+    "9.4"
+  ],
+  "parallelizable": true,
+  "status": "ready",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/8-1-configurar-main-tf-com-lambda-basica.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

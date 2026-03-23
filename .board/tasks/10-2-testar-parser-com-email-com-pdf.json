@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "10.2",
+  "title": "Testar parser com email com PDF",
+  "rawText": "10.2 Testar parser com email com PDF",
+  "section": "Testes",
+  "description": "Testar parser com email com PDF",
+  "dependsOn": [
+    "6.1",
+    "7.2"
+  ],
+  "blocks": [
+    "10.5"
+  ],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/10-2-testar-parser-com-email-com-pdf.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

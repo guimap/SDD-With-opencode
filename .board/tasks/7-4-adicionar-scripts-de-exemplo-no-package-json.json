@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "7.4",
+  "title": "Adicionar scripts de exemplo no package.json",
+  "rawText": "7.4 Adicionar scripts de exemplo no package.json",
+  "section": "Exemplos",
+  "description": "Adicionar scripts de exemplo no package.json",
+  "dependsOn": [
+    "7.1",
+    "7.2",
+    "7.3"
+  ],
+  "blocks": [],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/7-4-adicionar-scripts-de-exemplo-no-package-json.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

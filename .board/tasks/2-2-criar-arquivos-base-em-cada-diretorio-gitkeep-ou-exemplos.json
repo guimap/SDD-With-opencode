@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "2.2",
+  "title": "Criar arquivos base em cada diretório (.gitkeep ou exemplos)",
+  "rawText": "2.2 Criar arquivos base em cada diretório (.gitkeep ou exemplos)",
+  "section": "Estrutura de Diretórios",
+  "description": "Criar arquivos base em cada diretório (.gitkeep ou exemplos)",
+  "dependsOn": [
+    "2.1"
+  ],
+  "blocks": [],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/2-2-criar-arquivos-base-em-cada-diretorio-gitkeep-ou-exemplos.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "5.4",
+  "title": "Implementar tratamento de exceções com mensagem padrão",
+  "rawText": "5.4 Implementar tratamento de exceções com mensagem padrão",
+  "section": "Serviços Principais",
+  "description": "Implementar tratamento de exceções com mensagem padrão",
+  "dependsOn": [
+    "5.3"
+  ],
+  "blocks": [
+    "7.3"
+  ],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/5-4-implementar-tratamento-de-excecoes-com-mensagem-padrao.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

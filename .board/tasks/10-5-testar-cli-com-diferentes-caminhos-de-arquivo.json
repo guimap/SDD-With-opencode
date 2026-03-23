@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "10.5",
+  "title": "Testar CLI com diferentes caminhos de arquivo",
+  "rawText": "10.5 Testar CLI com diferentes caminhos de arquivo",
+  "section": "Testes",
+  "description": "Testar CLI com diferentes caminhos de arquivo",
+  "dependsOn": [
+    "10.1",
+    "10.2",
+    "10.3",
+    "10.4"
+  ],
+  "blocks": [],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/10-5-testar-cli-com-diferentes-caminhos-de-arquivo.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

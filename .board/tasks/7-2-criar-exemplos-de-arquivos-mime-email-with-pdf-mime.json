@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "7.2",
+  "title": "Criar exemplos de arquivos MIME: email-with-pdf.mime",
+  "rawText": "7.2 Criar exemplos de arquivos MIME: email-with-pdf.mime",
+  "section": "Exemplos",
+  "description": "Criar exemplos de arquivos MIME: email-with-pdf.mime",
+  "dependsOn": [
+    "3.3",
+    "4.1"
+  ],
+  "blocks": [
+    "7.4",
+    "9.3",
+    "10.2",
+    "10.3"
+  ],
+  "parallelizable": true,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/7-2-criar-exemplos-de-arquivos-mime-email-with-pdf-mime.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

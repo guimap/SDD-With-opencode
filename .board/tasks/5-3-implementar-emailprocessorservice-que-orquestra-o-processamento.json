@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "5.3",
+  "title": "Implementar EmailProcessorService que orquestra o processamento",
+  "rawText": "5.3 Implementar EmailProcessorService que orquestra o processamento",
+  "section": "Serviços Principais",
+  "description": "Implementar EmailProcessorService que orquestra o processamento",
+  "dependsOn": [
+    "5.1",
+    "5.2"
+  ],
+  "blocks": [
+    "5.4",
+    "6.1"
+  ],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/5-3-implementar-emailprocessorservice-que-orquestra-o-processamento.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "3.2",
+  "title": "Implementar extração de corpo de texto do email",
+  "rawText": "3.2 Implementar extração de corpo de texto do email",
+  "section": "Parser MIME",
+  "description": "Implementar extração de corpo de texto do email",
+  "dependsOn": [
+    "3.1"
+  ],
+  "blocks": [
+    "5.1"
+  ],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/3-2-implementar-extracao-de-corpo-de-texto-do-email.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

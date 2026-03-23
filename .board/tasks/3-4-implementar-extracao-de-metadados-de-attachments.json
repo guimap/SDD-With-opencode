@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "3.4",
+  "title": "Implementar extração de metadados de attachments",
+  "rawText": "3.4 Implementar extração de metadados de attachments",
+  "section": "Parser MIME",
+  "description": "Implementar extração de metadados de attachments",
+  "dependsOn": [
+    "3.3"
+  ],
+  "blocks": [
+    "5.1"
+  ],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/3-4-implementar-extracao-de-metadados-de-attachments.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

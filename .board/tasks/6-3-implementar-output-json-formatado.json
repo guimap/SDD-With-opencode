@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "6.3",
+  "title": "Implementar output JSON formatado",
+  "rawText": "6.3 Implementar output JSON formatado",
+  "section": "CLI/Handler",
+  "description": "Implementar output JSON formatado",
+  "dependsOn": [
+    "6.2"
+  ],
+  "blocks": [
+    "6.4",
+    "9.2"
+  ],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/6-3-implementar-output-json-formatado.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

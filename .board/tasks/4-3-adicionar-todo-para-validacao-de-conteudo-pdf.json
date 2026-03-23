@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "4.3",
+  "title": "Adicionar TODO para validação de conteúdo PDF",
+  "rawText": "4.3 Adicionar TODO para validação de conteúdo PDF",
+  "section": "Validação PDF",
+  "description": "Adicionar TODO para validação de conteúdo PDF",
+  "dependsOn": [
+    "4.1"
+  ],
+  "blocks": [
+    "5.2"
+  ],
+  "parallelizable": true,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/4-3-adicionar-todo-para-validacao-de-conteudo-pdf.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

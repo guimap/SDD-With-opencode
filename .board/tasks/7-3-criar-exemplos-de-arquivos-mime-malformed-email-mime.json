@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "7.3",
+  "title": "Criar exemplos de arquivos MIME: malformed-email.mime",
+  "rawText": "7.3 Criar exemplos de arquivos MIME: malformed-email.mime",
+  "section": "Exemplos",
+  "description": "Criar exemplos de arquivos MIME: malformed-email.mime",
+  "dependsOn": [
+    "5.4"
+  ],
+  "blocks": [
+    "7.4",
+    "9.3",
+    "10.4"
+  ],
+  "parallelizable": true,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/7-3-criar-exemplos-de-arquivos-mime-malformed-email-mime.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

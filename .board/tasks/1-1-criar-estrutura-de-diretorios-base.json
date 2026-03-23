@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "1.1",
+  "title": "Criar estrutura de diretórios base",
+  "rawText": "1.1 Criar estrutura de diretórios base",
+  "section": "Configuração Base",
+  "description": "Criar estrutura de diretórios base",
+  "dependsOn": [],
+  "blocks": [
+    "1.2",
+    "1.3",
+    "1.4",
+    "2.1",
+    "9.1"
+  ],
+  "parallelizable": false,
+  "status": "ready",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/1-1-criar-estrutura-de-diretorios-base.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "9.3",
+  "title": "Adicionar seção \"Exemplos\" com output esperado",
+  "rawText": "9.3 Adicionar seção \"Exemplos\" com output esperado",
+  "section": "Documentação",
+  "description": "Adicionar seção \"Exemplos\" com output esperado",
+  "dependsOn": [
+    "7.1",
+    "7.2",
+    "7.3"
+  ],
+  "blocks": [],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/9-3-adicionar-secao-exemplos-com-output-esperado.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

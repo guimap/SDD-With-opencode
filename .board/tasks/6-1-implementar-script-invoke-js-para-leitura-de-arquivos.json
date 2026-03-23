@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "6.1",
+  "title": "Implementar script invoke.js para leitura de arquivos",
+  "rawText": "6.1 Implementar script invoke.js para leitura de arquivos",
+  "section": "CLI/Handler",
+  "description": "Implementar script invoke.js para leitura de arquivos",
+  "dependsOn": [
+    "5.3"
+  ],
+  "blocks": [
+    "6.2",
+    "9.2",
+    "10.1",
+    "10.2",
+    "10.3",
+    "10.4"
+  ],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/6-1-implementar-script-invoke-js-para-leitura-de-arquivos.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

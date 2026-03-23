@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "9.4",
+  "title": "Adicionar instruções de build e deploy",
+  "rawText": "9.4 Adicionar instruções de build e deploy",
+  "section": "Documentação",
+  "description": "Adicionar instruções de build e deploy",
+  "dependsOn": [
+    "8.1",
+    "8.2",
+    "8.3",
+    "8.4"
+  ],
+  "blocks": [],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/9-4-adicionar-instrucoes-de-build-e-deploy.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

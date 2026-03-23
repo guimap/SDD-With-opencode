@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "1.3",
+  "title": "Configurar tsconfig.json para TypeScript",
+  "rawText": "1.3 Configurar tsconfig.json para TypeScript",
+  "section": "Configuração Base",
+  "description": "Configurar tsconfig.json para TypeScript",
+  "dependsOn": [
+    "1.1"
+  ],
+  "blocks": [],
+  "parallelizable": true,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/1-3-configurar-tsconfig-json-para-typescript.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

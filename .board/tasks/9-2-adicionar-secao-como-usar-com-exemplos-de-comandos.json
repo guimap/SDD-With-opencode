@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "9.2",
+  "title": "Adicionar seção \"Como Usar\" com exemplos de comandos",
+  "rawText": "9.2 Adicionar seção \"Como Usar\" com exemplos de comandos",
+  "section": "Documentação",
+  "description": "Adicionar seção \"Como Usar\" com exemplos de comandos",
+  "dependsOn": [
+    "6.1",
+    "6.2",
+    "6.3"
+  ],
+  "blocks": [],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/9-2-adicionar-secao-como-usar-com-exemplos-de-comandos.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}

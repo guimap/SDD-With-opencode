@@ -1,0 +1,591 @@
+# PLANNING - lambda-processador-emails-base
+
+## Summary
+- change: `lambda-processador-emails-base`
+- unification branch: `unification/lambda-processador-emails-base`
+- generated at: `2026-03-23T23:02:54.114Z`
+- updated at: `2026-03-23T23:02:54.138Z`
+- source: `OpenSpec CLI JSON`
+
+## Counters
+- blocked: **39**
+- ready: **2**
+- claimed: **0**
+- running: **0**
+- done: **0**
+- failed: **0**
+
+## Tasks
+- [ ] 1.1 Criar estrutura de diretórios base
+  - raw: `1.1 Criar estrutura de diretórios base`
+  - file: `.board/tasks/1-1-criar-estrutura-de-diretorios-base.json`
+  - status: `ready`
+  - depends_on: -
+  - blocks: `1.2`, `1.3`, `1.4`, `2.1`, `9.1`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 1.2 Configurar package.json com scripts e dependências
+  - raw: `1.2 Configurar package.json com scripts e dependências`
+  - file: `.board/tasks/1-2-configurar-package-json-com-scripts-e-dependencias.json`
+  - status: `blocked`
+  - depends_on: `1.1`
+  - blocks: -
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 1.3 Configurar tsconfig.json para TypeScript
+  - raw: `1.3 Configurar tsconfig.json para TypeScript`
+  - file: `.board/tasks/1-3-configurar-tsconfig-json-para-typescript.json`
+  - status: `blocked`
+  - depends_on: `1.1`
+  - blocks: -
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 1.4 Configurar .gitignore e outros arquivos de configuração
+  - raw: `1.4 Configurar .gitignore e outros arquivos de configuração`
+  - file: `.board/tasks/1-4-configurar-gitignore-e-outros-arquivos-de-configuracao.json`
+  - status: `blocked`
+  - depends_on: `1.1`
+  - blocks: -
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 2.1 Criar diretórios vazios da estrutura app/src/
+  - raw: `2.1 Criar diretórios vazios da estrutura app/src/`
+  - file: `.board/tasks/2-1-criar-diretorios-vazios-da-estrutura-app-src.json`
+  - status: `blocked`
+  - depends_on: `1.1`
+  - blocks: `2.2`, `2.3`, `2.4`, `3.1`, `9.1`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 2.2 Criar arquivos base em cada diretório (.gitkeep ou exemplos)
+  - raw: `2.2 Criar arquivos base em cada diretório (.gitkeep ou exemplos)`
+  - file: `.board/tasks/2-2-criar-arquivos-base-em-cada-diretorio-gitkeep-ou-exemplos.json`
+  - status: `blocked`
+  - depends_on: `2.1`
+  - blocks: -
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 2.3 Criar interface IPipeline.ts básica
+  - raw: `2.3 Criar interface IPipeline.ts básica`
+  - file: `.board/tasks/2-3-criar-interface-ipipeline-ts-basica.json`
+  - status: `blocked`
+  - depends_on: `2.1`
+  - blocks: -
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 2.4 Criar estrutura de models para email e attachments
+  - raw: `2.4 Criar estrutura de models para email e attachments`
+  - file: `.board/tasks/2-4-criar-estrutura-de-models-para-email-e-attachments.json`
+  - status: `blocked`
+  - depends_on: `2.1`
+  - blocks: `3.1`, `4.1`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 3.1 Implementar utilitário para parse de headers MIME
+  - raw: `3.1 Implementar utilitário para parse de headers MIME`
+  - file: `.board/tasks/3-1-implementar-utilitario-para-parse-de-headers-mime.json`
+  - status: `blocked`
+  - depends_on: `2.1`, `2.4`
+  - blocks: `3.2`, `3.3`, `5.1`, `7.1`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 3.2 Implementar extração de corpo de texto do email
+  - raw: `3.2 Implementar extração de corpo de texto do email`
+  - file: `.board/tasks/3-2-implementar-extracao-de-corpo-de-texto-do-email.json`
+  - status: `blocked`
+  - depends_on: `3.1`
+  - blocks: `5.1`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 3.3 Implementar detecção de attachments multipart
+  - raw: `3.3 Implementar detecção de attachments multipart`
+  - file: `.board/tasks/3-3-implementar-deteccao-de-attachments-multipart.json`
+  - status: `blocked`
+  - depends_on: `3.1`
+  - blocks: `3.4`, `5.1`, `7.2`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 3.4 Implementar extração de metadados de attachments
+  - raw: `3.4 Implementar extração de metadados de attachments`
+  - file: `.board/tasks/3-4-implementar-extracao-de-metadados-de-attachments.json`
+  - status: `blocked`
+  - depends_on: `3.3`
+  - blocks: `5.1`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 4.1 Implementar validação de assinatura PDF (%PDF-)
+  - raw: `4.1 Implementar validação de assinatura PDF (%PDF-)`
+  - file: `.board/tasks/4-1-implementar-validacao-de-assinatura-pdf-pdf.json`
+  - status: `blocked`
+  - depends_on: `2.4`
+  - blocks: `4.2`, `4.3`, `4.4`, `5.2`, `7.2`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 4.2 Adicionar TODO para validação de mime type
+  - raw: `4.2 Adicionar TODO para validação de mime type`
+  - file: `.board/tasks/4-2-adicionar-todo-para-validacao-de-mime-type.json`
+  - status: `blocked`
+  - depends_on: `4.1`
+  - blocks: `5.2`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 4.3 Adicionar TODO para validação de conteúdo PDF
+  - raw: `4.3 Adicionar TODO para validação de conteúdo PDF`
+  - file: `.board/tasks/4-3-adicionar-todo-para-validacao-de-conteudo-pdf.json`
+  - status: `blocked`
+  - depends_on: `4.1`
+  - blocks: `5.2`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 4.4 Implementar limite de tamanho de arquivo (10MB)
+  - raw: `4.4 Implementar limite de tamanho de arquivo (10MB)`
+  - file: `.board/tasks/4-4-implementar-limite-de-tamanho-de-arquivo-10mb.json`
+  - status: `blocked`
+  - depends_on: `4.1`
+  - blocks: `5.2`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 5.1 Implementar EmailParserService com parse básico
+  - raw: `5.1 Implementar EmailParserService com parse básico`
+  - file: `.board/tasks/5-1-implementar-emailparserservice-com-parse-basico.json`
+  - status: `blocked`
+  - depends_on: `3.1`, `3.2`, `3.3`, `3.4`
+  - blocks: `5.3`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 5.2 Implementar PdfValidatorService com validação básica
+  - raw: `5.2 Implementar PdfValidatorService com validação básica`
+  - file: `.board/tasks/5-2-implementar-pdfvalidatorservice-com-validacao-basica.json`
+  - status: `blocked`
+  - depends_on: `4.1`, `4.2`, `4.3`, `4.4`
+  - blocks: `5.3`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 5.3 Implementar EmailProcessorService que orquestra o processamento
+  - raw: `5.3 Implementar EmailProcessorService que orquestra o processamento`
+  - file: `.board/tasks/5-3-implementar-emailprocessorservice-que-orquestra-o-processamento.json`
+  - status: `blocked`
+  - depends_on: `5.1`, `5.2`
+  - blocks: `5.4`, `6.1`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 5.4 Implementar tratamento de exceções com mensagem padrão
+  - raw: `5.4 Implementar tratamento de exceções com mensagem padrão`
+  - file: `.board/tasks/5-4-implementar-tratamento-de-excecoes-com-mensagem-padrao.json`
+  - status: `blocked`
+  - depends_on: `5.3`
+  - blocks: `7.3`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 6.1 Implementar script invoke.js para leitura de arquivos
+  - raw: `6.1 Implementar script invoke.js para leitura de arquivos`
+  - file: `.board/tasks/6-1-implementar-script-invoke-js-para-leitura-de-arquivos.json`
+  - status: `blocked`
+  - depends_on: `5.3`
+  - blocks: `6.2`, `9.2`, `10.1`, `10.2`, `10.3`, `10.4`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 6.2 Implementar handler CLI que usa os serviços
+  - raw: `6.2 Implementar handler CLI que usa os serviços`
+  - file: `.board/tasks/6-2-implementar-handler-cli-que-usa-os-servicos.json`
+  - status: `blocked`
+  - depends_on: `6.1`
+  - blocks: `6.3`, `9.2`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 6.3 Implementar output JSON formatado
+  - raw: `6.3 Implementar output JSON formatado`
+  - file: `.board/tasks/6-3-implementar-output-json-formatado.json`
+  - status: `blocked`
+  - depends_on: `6.2`
+  - blocks: `6.4`, `9.2`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 6.4 Implementar tratamento de erros com mensagem padrão
+  - raw: `6.4 Implementar tratamento de erros com mensagem padrão`
+  - file: `.board/tasks/6-4-implementar-tratamento-de-erros-com-mensagem-padrao.json`
+  - status: `blocked`
+  - depends_on: `6.3`
+  - blocks: -
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 7.1 Criar exemplos de arquivos MIME: simple-email.mime
+  - raw: `7.1 Criar exemplos de arquivos MIME: simple-email.mime`
+  - file: `.board/tasks/7-1-criar-exemplos-de-arquivos-mime-simple-email-mime.json`
+  - status: `blocked`
+  - depends_on: `3.1`
+  - blocks: `7.4`, `9.3`, `10.1`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 7.2 Criar exemplos de arquivos MIME: email-with-pdf.mime
+  - raw: `7.2 Criar exemplos de arquivos MIME: email-with-pdf.mime`
+  - file: `.board/tasks/7-2-criar-exemplos-de-arquivos-mime-email-with-pdf-mime.json`
+  - status: `blocked`
+  - depends_on: `3.3`, `4.1`
+  - blocks: `7.4`, `9.3`, `10.2`, `10.3`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 7.3 Criar exemplos de arquivos MIME: malformed-email.mime
+  - raw: `7.3 Criar exemplos de arquivos MIME: malformed-email.mime`
+  - file: `.board/tasks/7-3-criar-exemplos-de-arquivos-mime-malformed-email-mime.json`
+  - status: `blocked`
+  - depends_on: `5.4`
+  - blocks: `7.4`, `9.3`, `10.4`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 7.4 Adicionar scripts de exemplo no package.json
+  - raw: `7.4 Adicionar scripts de exemplo no package.json`
+  - file: `.board/tasks/7-4-adicionar-scripts-de-exemplo-no-package-json.json`
+  - status: `blocked`
+  - depends_on: `7.1`, `7.2`, `7.3`
+  - blocks: -
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 8.1 Configurar main.tf com Lambda básica
+  - raw: `8.1 Configurar main.tf com Lambda básica`
+  - file: `.board/tasks/8-1-configurar-main-tf-com-lambda-basica.json`
+  - status: `ready`
+  - depends_on: -
+  - blocks: `8.2`, `9.4`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 8.2 Configurar variables.tf com parâmetros
+  - raw: `8.2 Configurar variables.tf com parâmetros`
+  - file: `.board/tasks/8-2-configurar-variables-tf-com-parametros.json`
+  - status: `blocked`
+  - depends_on: `8.1`
+  - blocks: `8.3`, `9.4`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 8.3 Configurar outputs.tf
+  - raw: `8.3 Configurar outputs.tf`
+  - file: `.board/tasks/8-3-configurar-outputs-tf.json`
+  - status: `blocked`
+  - depends_on: `8.2`
+  - blocks: `8.4`, `9.4`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 8.4 Configurar IAM role mínima para Lambda
+  - raw: `8.4 Configurar IAM role mínima para Lambda`
+  - file: `.board/tasks/8-4-configurar-iam-role-minima-para-lambda.json`
+  - status: `blocked`
+  - depends_on: `8.3`
+  - blocks: `9.4`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 9.1 Criar README.md com estrutura do projeto
+  - raw: `9.1 Criar README.md com estrutura do projeto`
+  - file: `.board/tasks/9-1-criar-readme-md-com-estrutura-do-projeto.json`
+  - status: `blocked`
+  - depends_on: `1.1`, `2.1`
+  - blocks: -
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 9.2 Adicionar seção "Como Usar" com exemplos de comandos
+  - raw: `9.2 Adicionar seção "Como Usar" com exemplos de comandos`
+  - file: `.board/tasks/9-2-adicionar-secao-como-usar-com-exemplos-de-comandos.json`
+  - status: `blocked`
+  - depends_on: `6.1`, `6.2`, `6.3`
+  - blocks: -
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 9.3 Adicionar seção "Exemplos" com output esperado
+  - raw: `9.3 Adicionar seção "Exemplos" com output esperado`
+  - file: `.board/tasks/9-3-adicionar-secao-exemplos-com-output-esperado.json`
+  - status: `blocked`
+  - depends_on: `7.1`, `7.2`, `7.3`
+  - blocks: -
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 9.4 Adicionar instruções de build e deploy
+  - raw: `9.4 Adicionar instruções de build e deploy`
+  - file: `.board/tasks/9-4-adicionar-instrucoes-de-build-e-deploy.json`
+  - status: `blocked`
+  - depends_on: `8.1`, `8.2`, `8.3`, `8.4`
+  - blocks: -
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 10.1 Testar parser com email simples
+  - raw: `10.1 Testar parser com email simples`
+  - file: `.board/tasks/10-1-testar-parser-com-email-simples.json`
+  - status: `blocked`
+  - depends_on: `6.1`, `7.1`
+  - blocks: `10.5`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 10.2 Testar parser com email com PDF
+  - raw: `10.2 Testar parser com email com PDF`
+  - file: `.board/tasks/10-2-testar-parser-com-email-com-pdf.json`
+  - status: `blocked`
+  - depends_on: `6.1`, `7.2`
+  - blocks: `10.5`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 10.3 Testar validação de PDF
+  - raw: `10.3 Testar validação de PDF`
+  - file: `.board/tasks/10-3-testar-validacao-de-pdf.json`
+  - status: `blocked`
+  - depends_on: `6.1`, `7.2`
+  - blocks: `10.5`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 10.4 Testar tratamento de erros com email malformado
+  - raw: `10.4 Testar tratamento de erros com email malformado`
+  - file: `.board/tasks/10-4-testar-tratamento-de-erros-com-email-malformado.json`
+  - status: `blocked`
+  - depends_on: `6.1`, `7.3`
+  - blocks: `10.5`
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -
+
+- [ ] 10.5 Testar CLI com diferentes caminhos de arquivo
+  - raw: `10.5 Testar CLI com diferentes caminhos de arquivo`
+  - file: `.board/tasks/10-5-testar-cli-com-diferentes-caminhos-de-arquivo.json`
+  - status: `blocked`
+  - depends_on: `10.1`, `10.2`, `10.3`, `10.4`
+  - blocks: -
+  - owner: -
+  - branch: -
+  - worktree: -
+  - log: -
+  - heartbeat: -
+  - blocked_reason: -
+  - notes: -

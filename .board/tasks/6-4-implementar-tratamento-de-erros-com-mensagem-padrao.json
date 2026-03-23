@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "changeId": "lambda-processador-emails-base",
+  "taskId": "6.4",
+  "title": "Implementar tratamento de erros com mensagem padrão",
+  "rawText": "6.4 Implementar tratamento de erros com mensagem padrão",
+  "section": "CLI/Handler",
+  "description": "Implementar tratamento de erros com mensagem padrão",
+  "dependsOn": [
+    "6.3"
+  ],
+  "blocks": [],
+  "parallelizable": false,
+  "status": "blocked",
+  "done": false,
+  "failed": false,
+  "blockedReason": null,
+  "owner": null,
+  "taskFile": ".board/tasks/6-4-implementar-tratamento-de-erros-com-mensagem-padrao.json",
+  "worktreePath": null,
+  "branch": null,
+  "logPath": null,
+  "dispatchedAt": null,
+  "startedAt": null,
+  "lastHeartbeatAt": null,
+  "completedAt": null,
+  "commit": null,
+  "tests": [],
+  "notes": [],
+  "artifacts": [],
+  "result": {
+    "summary": null,
+    "risks": [],
+    "nextSteps": []
+  },
+  "openspecSource": {
+    "origin": "cli",
+    "extractedFrom": [
+      "openspec show --json",
+      "openspec instructions apply --json"
+    ]
+  }
+}
