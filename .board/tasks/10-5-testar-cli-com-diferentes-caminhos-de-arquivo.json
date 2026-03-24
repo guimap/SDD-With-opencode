@@ -7,9 +7,6 @@
   "section": "Testes",
   "description": "Testar CLI com diferentes caminhos de arquivo",
   "dependsOn": [
-    "10.1",
-    "10.2",
-    "10.3",
     "10.4"
   ],
   "blocks": [],

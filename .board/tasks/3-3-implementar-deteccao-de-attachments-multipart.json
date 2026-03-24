@@ -11,10 +11,9 @@
   ],
   "blocks": [
     "3.4",
-    "5.1",
-    "7.2"
+    "5.1"
   ],
-  "parallelizable": true,
+  "parallelizable": false,
   "status": "blocked",
   "done": false,
   "failed": false,

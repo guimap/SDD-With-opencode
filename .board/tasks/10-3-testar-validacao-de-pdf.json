@@ -7,11 +7,10 @@
   "section": "Testes",
   "description": "Testar validação de PDF",
   "dependsOn": [
-    "6.1",
-    "7.2"
+    "10.2"
   ],
   "blocks": [
-    "10.5"
+    "10.4"
   ],
   "parallelizable": false,
   "status": "blocked",

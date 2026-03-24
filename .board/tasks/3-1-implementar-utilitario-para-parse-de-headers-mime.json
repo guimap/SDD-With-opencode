@@ -8,13 +8,15 @@
   "description": "Implementar utilitário para parse de headers MIME",
   "dependsOn": [
     "2.1",
+    "2.2",
+    "2.3",
     "2.4"
   ],
   "blocks": [
     "3.2",
     "3.3",
     "5.1",
-    "7.1"
+    "9.1"
   ],
   "parallelizable": false,
   "status": "blocked",

@@ -4,13 +4,16 @@
   "taskId": "2.3",
   "title": "Criar interface IPipeline.ts básica",
   "rawText": "2.3 Criar interface IPipeline.ts básica",
-  "section": "Estrutura de Diretórios",
+  "section": "Estrutura de diretórios",
   "description": "Criar interface IPipeline.ts básica",
   "dependsOn": [
     "2.1"
   ],
-  "blocks": [],
-  "parallelizable": true,
+  "blocks": [
+    "3.1",
+    "4.1"
+  ],
+  "parallelizable": false,
   "status": "blocked",
   "done": false,
   "failed": false,

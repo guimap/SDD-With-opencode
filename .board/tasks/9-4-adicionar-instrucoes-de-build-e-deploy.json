@@ -7,10 +7,7 @@
   "section": "Documentação",
   "description": "Adicionar instruções de build e deploy",
   "dependsOn": [
-    "8.1",
-    "8.2",
-    "8.3",
-    "8.4"
+    "9.3"
   ],
   "blocks": [],
   "parallelizable": false,

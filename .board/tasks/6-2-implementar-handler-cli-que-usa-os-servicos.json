@@ -4,14 +4,14 @@
   "taskId": "6.2",
   "title": "Implementar handler CLI que usa os serviços",
   "rawText": "6.2 Implementar handler CLI que usa os serviços",
-  "section": "CLI/Handler",
+  "section": "CLI",
   "description": "Implementar handler CLI que usa os serviços",
   "dependsOn": [
     "6.1"
   ],
   "blocks": [
     "6.3",
-    "9.2"
+    "10.1"
   ],
   "parallelizable": false,
   "status": "blocked",

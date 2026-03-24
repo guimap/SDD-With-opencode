@@ -4,7 +4,7 @@
   "taskId": "5.3",
   "title": "Implementar EmailProcessorService que orquestra o processamento",
   "rawText": "5.3 Implementar EmailProcessorService que orquestra o processamento",
-  "section": "Serviços Principais",
+  "section": "Serviços",
   "description": "Implementar EmailProcessorService que orquestra o processamento",
   "dependsOn": [
     "5.1",

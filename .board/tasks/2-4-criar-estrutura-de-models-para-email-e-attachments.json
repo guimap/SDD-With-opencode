@@ -4,7 +4,7 @@
   "taskId": "2.4",
   "title": "Criar estrutura de models para email e attachments",
   "rawText": "2.4 Criar estrutura de models para email e attachments",
-  "section": "Estrutura de Diretórios",
+  "section": "Estrutura de diretórios",
   "description": "Criar estrutura de models para email e attachments",
   "dependsOn": [
     "2.1"
@@ -13,7 +13,7 @@
     "3.1",
     "4.1"
   ],
-  "parallelizable": true,
+  "parallelizable": false,
   "status": "blocked",
   "done": false,
   "failed": false,

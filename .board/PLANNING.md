@@ -3,81 +3,81 @@
 ## Summary
 - change: `lambda-processador-emails-base`
 - unification branch: `unification/lambda-processador-emails-base`
-- generated at: `2026-03-23T23:02:54.114Z`
-- updated at: `2026-03-23T23:02:54.138Z`
+- generated at: `2026-03-23T23:32:02.173Z`
+- updated at: `2026-03-23T23:32:02.181Z`
 - source: `OpenSpec CLI JSON`
 
 ## Counters
-- blocked: **39**
-- ready: **2**
+- blocked: **31**
+- ready: **0**
 - claimed: **0**
 - running: **0**
-- done: **0**
-- failed: **0**
+- done: **7**
+- failed: **3**
 
 ## Tasks
-- [ ] 1.1 Criar estrutura de diretórios base
+- [x] 1.1 Criar estrutura de diretórios base
   - raw: `1.1 Criar estrutura de diretórios base`
   - file: `.board/tasks/1-1-criar-estrutura-de-diretorios-base.json`
-  - status: `ready`
+  - status: `done`
   - depends_on: -
   - blocks: `1.2`, `1.3`, `1.4`, `2.1`, `9.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: task/1-1-criar-estrutura-de-diretorios-base
+  - worktree: worktree/lambda-processador-emails-base/1-1-criar-estrutura-de-diretorios-base
+  - log: .board/logs/task-1-1.log
+  - heartbeat: 2026-03-23T23:37:50.749Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-23T23:34:40.586Z | Iniciando implementação da estrutura de diretórios base | Criando estrutura de diretórios base conforme spec | Estrutura de diretórios criada com sucesso. Verificando modo exclusivo para apply
 
-- [ ] 1.2 Configurar package.json com scripts e dependências
+- [x] 1.2 Configurar package.json com scripts e dependências
   - raw: `1.2 Configurar package.json com scripts e dependências`
   - file: `.board/tasks/1-2-configurar-package-json-com-scripts-e-dependencias.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `1.1`
-  - blocks: -
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - blocks: `2.1`
+  - owner: executor
+  - branch: task/1-2-configurar-package-json-com-scripts-e-dependencias
+  - worktree: worktree/lambda-processador-emails-base/1-2-configurar-package-json-com-scripts-e-dependencias
+  - log: .board/logs/task-1-2.log
+  - heartbeat: 2026-03-24T00:06:15.407Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T00:01:46.585Z | Iniciando implementação do package.json com scripts e dependências para Lambda TypeScript | Criando testes unitários para validar package.json conforme especificações | Package.json criado e testado com sucesso. Executando apply do change | Task crítica concluída. Desbloqueia 31 outras tasks do change. Package.json funcional criado com todos os scripts obrigatórios e dependências básicas para projeto TypeScript Lambda.
 
-- [ ] 1.3 Configurar tsconfig.json para TypeScript
+- [x] 1.3 Configurar tsconfig.json para TypeScript
   - raw: `1.3 Configurar tsconfig.json para TypeScript`
   - file: `.board/tasks/1-3-configurar-tsconfig-json-para-typescript.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `1.1`
-  - blocks: -
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - blocks: `2.1`
+  - owner: executor
+  - branch: task/1-3-configurar-tsconfig-json-para-typescript
+  - worktree: worktree/lambda-processador-emails-base/1-3-configurar-tsconfig-json-para-typescript
+  - log: .board/logs/task-1-3.log
+  - heartbeat: 2026-03-24T00:13:43.590Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T00:06:50.163Z | Iniciando configuração do tsconfig.json para TypeScript Lambda | Analisando spec e package.json existente. Criando testes unitários para tsconfig.json | tsconfig.json criado. Executando testes unitários para validação | tsconfig.json criado e testado com sucesso. TypeScript compilando corretamente para Lambda Node.js
 
 - [ ] 1.4 Configurar .gitignore e outros arquivos de configuração
   - raw: `1.4 Configurar .gitignore e outros arquivos de configuração`
   - file: `.board/tasks/1-4-configurar-gitignore-e-outros-arquivos-de-configuracao.json`
-  - status: `blocked`
+  - status: `failed`
   - depends_on: `1.1`
-  - blocks: -
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - blocks: `2.1`
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__1-4-configurar-gitignore-e-outros-arquivos-de-configuracao
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/1-4-configurar-gitignore-e-outros-arquivos-de-configuracao
+  - log: /home/guima/Projects/SES-SDD/.logs/1-4-configurar-gitignore-e-outros-arquivos-de-configuracao.log
+  - heartbeat: 2026-03-24T00:25:16.254Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T00:12:38.792Z | Iniciando implementação da task 1.4 | FAILED: Task travada/stale. Reiniciando execução. | Arquivos de configuração criados e testados com sucesso
 
 - [ ] 2.1 Criar diretórios vazios da estrutura app/src/
   - raw: `2.1 Criar diretórios vazios da estrutura app/src/`
   - file: `.board/tasks/2-1-criar-diretorios-vazios-da-estrutura-app-src.json`
   - status: `blocked`
-  - depends_on: `1.1`
-  - blocks: `2.2`, `2.3`, `2.4`, `3.1`, `9.1`
+  - depends_on: `1.1`, `1.2`, `1.3`, `1.4`
+  - blocks: `2.2`, `2.3`, `2.4`, `3.1`, `4.1`, `9.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -91,7 +91,7 @@
   - file: `.board/tasks/2-2-criar-arquivos-base-em-cada-diretorio-gitkeep-ou-exemplos.json`
   - status: `blocked`
   - depends_on: `2.1`
-  - blocks: -
+  - blocks: `3.1`, `4.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -105,7 +105,7 @@
   - file: `.board/tasks/2-3-criar-interface-ipipeline-ts-basica.json`
   - status: `blocked`
   - depends_on: `2.1`
-  - blocks: -
+  - blocks: `3.1`, `4.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -132,8 +132,8 @@
   - raw: `3.1 Implementar utilitário para parse de headers MIME`
   - file: `.board/tasks/3-1-implementar-utilitario-para-parse-de-headers-mime.json`
   - status: `blocked`
-  - depends_on: `2.1`, `2.4`
-  - blocks: `3.2`, `3.3`, `5.1`, `7.1`
+  - depends_on: `2.1`, `2.2`, `2.3`, `2.4`
+  - blocks: `3.2`, `3.3`, `5.1`, `9.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -161,7 +161,7 @@
   - file: `.board/tasks/3-3-implementar-deteccao-de-attachments-multipart.json`
   - status: `blocked`
   - depends_on: `3.1`
-  - blocks: `3.4`, `5.1`, `7.2`
+  - blocks: `3.4`, `5.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -188,8 +188,8 @@
   - raw: `4.1 Implementar validação de assinatura PDF (%PDF-)`
   - file: `.board/tasks/4-1-implementar-validacao-de-assinatura-pdf-pdf.json`
   - status: `blocked`
-  - depends_on: `2.4`
-  - blocks: `4.2`, `4.3`, `4.4`, `5.2`, `7.2`
+  - depends_on: `2.1`, `2.2`, `2.3`, `2.4`
+  - blocks: `4.2`, `4.3`, `4.4`, `5.2`, `9.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -245,7 +245,7 @@
   - file: `.board/tasks/5-1-implementar-emailparserservice-com-parse-basico.json`
   - status: `blocked`
   - depends_on: `3.1`, `3.2`, `3.3`, `3.4`
-  - blocks: `5.3`
+  - blocks: `5.3`, `6.1`, `9.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -259,7 +259,7 @@
   - file: `.board/tasks/5-2-implementar-pdfvalidatorservice-com-validacao-basica.json`
   - status: `blocked`
   - depends_on: `4.1`, `4.2`, `4.3`, `4.4`
-  - blocks: `5.3`
+  - blocks: `5.3`, `6.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -287,7 +287,7 @@
   - file: `.board/tasks/5-4-implementar-tratamento-de-excecoes-com-mensagem-padrao.json`
   - status: `blocked`
   - depends_on: `5.3`
-  - blocks: `7.3`
+  - blocks: `6.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -300,8 +300,8 @@
   - raw: `6.1 Implementar script invoke.js para leitura de arquivos`
   - file: `.board/tasks/6-1-implementar-script-invoke-js-para-leitura-de-arquivos.json`
   - status: `blocked`
-  - depends_on: `5.3`
-  - blocks: `6.2`, `9.2`, `10.1`, `10.2`, `10.3`, `10.4`
+  - depends_on: `5.1`, `5.2`, `5.3`, `5.4`
+  - blocks: `6.2`, `9.1`, `10.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -315,7 +315,7 @@
   - file: `.board/tasks/6-2-implementar-handler-cli-que-usa-os-servicos.json`
   - status: `blocked`
   - depends_on: `6.1`
-  - blocks: `6.3`, `9.2`
+  - blocks: `6.3`, `10.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -329,7 +329,7 @@
   - file: `.board/tasks/6-3-implementar-output-json-formatado.json`
   - status: `blocked`
   - depends_on: `6.2`
-  - blocks: `6.4`, `9.2`
+  - blocks: `6.4`, `10.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -343,7 +343,7 @@
   - file: `.board/tasks/6-4-implementar-tratamento-de-erros-com-mensagem-padrao.json`
   - status: `blocked`
   - depends_on: `6.3`
-  - blocks: -
+  - blocks: `10.1`
   - owner: -
   - branch: -
   - worktree: -
@@ -352,96 +352,96 @@
   - blocked_reason: -
   - notes: -
 
-- [ ] 7.1 Criar exemplos de arquivos MIME: simple-email.mime
+- [x] 7.1 Criar exemplos de arquivos MIME: simple-email.mime
   - raw: `7.1 Criar exemplos de arquivos MIME: simple-email.mime`
   - file: `.board/tasks/7-1-criar-exemplos-de-arquivos-mime-simple-email-mime.json`
-  - status: `blocked`
-  - depends_on: `3.1`
-  - blocks: `7.4`, `9.3`, `10.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - status: `done`
+  - depends_on: -
+  - blocks: `7.4`, `9.1`, `10.1`
+  - owner: executor
+  - branch: task/7-1-criar-exemplos-de-arquivos-mime-simple-email-mime
+  - worktree: worktree/lambda-processador-emails-base/7-1-criar-exemplos-de-arquivos-mime-simple-email-mime
+  - log: .board/logs/task-7-1.log
+  - heartbeat: 2026-03-23T23:41:47.308Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-23T23:38:37.621Z | Iniciando implementação de exemplos MIME | Criando diretório examples e arquivo simple-email.mime | Testes unitários criados e passando. Verificando modo exclusivo para apply.
 
-- [ ] 7.2 Criar exemplos de arquivos MIME: email-with-pdf.mime
+- [x] 7.2 Criar exemplos de arquivos MIME: email-with-pdf.mime
   - raw: `7.2 Criar exemplos de arquivos MIME: email-with-pdf.mime`
   - file: `.board/tasks/7-2-criar-exemplos-de-arquivos-mime-email-with-pdf-mime.json`
-  - status: `blocked`
-  - depends_on: `3.3`, `4.1`
-  - blocks: `7.4`, `9.3`, `10.2`, `10.3`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - status: `done`
+  - depends_on: -
+  - blocks: `7.4`
+  - owner: executor
+  - branch: task/7-2-criar-exemplos-de-arquivos-mime-email-with-pdf-mime
+  - worktree: worktree/lambda-processador-emails-base/7-2-criar-exemplos-de-arquivos-mime-email-with-pdf-mime
+  - log: .board/logs/task-7-2.log
+  - heartbeat: 2026-03-23T23:46:08.846Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-23T23:42:12.916Z | Iniciando implementação de exemplos MIME com PDF | Arquivos MIME com PDF criados e testados com sucesso
 
-- [ ] 7.3 Criar exemplos de arquivos MIME: malformed-email.mime
+- [x] 7.3 Criar exemplos de arquivos MIME: malformed-email.mime
   - raw: `7.3 Criar exemplos de arquivos MIME: malformed-email.mime`
   - file: `.board/tasks/7-3-criar-exemplos-de-arquivos-mime-malformed-email-mime.json`
-  - status: `blocked`
-  - depends_on: `5.4`
-  - blocks: `7.4`, `9.3`, `10.4`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - status: `done`
+  - depends_on: -
+  - blocks: `7.4`
+  - owner: executor
+  - branch: task/7-3-criar-exemplos-de-arquivos-mime-malformed-email-mime
+  - worktree: worktree/lambda-processador-emails-base/7-3-criar-exemplos-de-arquivos-mime-malformed-email-mime
+  - log: .board/logs/task-7-3.log
+  - heartbeat: 2026-03-23T23:50:19.904Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-23T23:46:33.477Z | Iniciando implementação de exemplos de arquivos MIME malformados | Criados 8 exemplos de emails MIME malformados com README explicativo | Task concluída com sucesso. Exemplos criados seguem padrão estabelecido nas tasks 7.1 e 7.2.
 
 - [ ] 7.4 Adicionar scripts de exemplo no package.json
   - raw: `7.4 Adicionar scripts de exemplo no package.json`
   - file: `.board/tasks/7-4-adicionar-scripts-de-exemplo-no-package-json.json`
-  - status: `blocked`
+  - status: `failed`
   - depends_on: `7.1`, `7.2`, `7.3`
   - blocks: -
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__7-4-adicionar-scripts-de-exemplo-no-package-json
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/7-4-adicionar-scripts-de-exemplo-no-package-json
+  - log: /home/guima/Projects/SES-SDD/.logs/7-4-adicionar-scripts-de-exemplo-no-package-json.log
+  - heartbeat: 2026-03-24T00:15:01.770Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T00:12:53.522Z | FAILED: Task ficou stale/travada. Reiniciando execução.
 
-- [ ] 8.1 Configurar main.tf com Lambda básica
+- [x] 8.1 Configurar main.tf com Lambda básica
   - raw: `8.1 Configurar main.tf com Lambda básica`
   - file: `.board/tasks/8-1-configurar-main-tf-com-lambda-basica.json`
-  - status: `ready`
+  - status: `done`
   - depends_on: -
-  - blocks: `8.2`, `9.4`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - blocks: `8.2`, `9.1`
+  - owner: executor
+  - branch: task/8-1-configurar-main-tf-com-lambda-basica
+  - worktree: worktree/lambda-processador-emails-base/8-1-configurar-main-tf-com-lambda-basica
+  - log: .board/logs/task-8-1.log
+  - heartbeat: 2026-03-23T23:55:26.873Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-23T23:50:51.211Z | Iniciando implementação da configuração de Lambda básica em main.tf | Criando estrutura de diretórios e arquivo main.tf para Lambda básica | Configuração Terraform criada com sucesso, executando commit | Task concluída com sucesso. Configuração Terraform básica pronta para uso. Testes unitários validam estrutura correta.
 
 - [ ] 8.2 Configurar variables.tf com parâmetros
   - raw: `8.2 Configurar variables.tf com parâmetros`
   - file: `.board/tasks/8-2-configurar-variables-tf-com-parametros.json`
-  - status: `blocked`
+  - status: `failed`
   - depends_on: `8.1`
-  - blocks: `8.3`, `9.4`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - blocks: `8.3`
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__8-2-configurar-variables-tf-com-parametros
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/8-2-configurar-variables-tf-com-parametros
+  - log: /home/guima/Projects/SES-SDD/.logs/8-2-configurar-variables-tf-com-parametros.log
+  - heartbeat: 2026-03-24T00:15:07.878Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T00:13:06.150Z | FAILED: Task ficou stale/travada. Reiniciando execução.
 
 - [ ] 8.3 Configurar outputs.tf
   - raw: `8.3 Configurar outputs.tf`
   - file: `.board/tasks/8-3-configurar-outputs-tf.json`
   - status: `blocked`
   - depends_on: `8.2`
-  - blocks: `8.4`, `9.4`
+  - blocks: `8.4`
   - owner: -
   - branch: -
   - worktree: -
@@ -455,7 +455,7 @@
   - file: `.board/tasks/8-4-configurar-iam-role-minima-para-lambda.json`
   - status: `blocked`
   - depends_on: `8.3`
-  - blocks: `9.4`
+  - blocks: -
   - owner: -
   - branch: -
   - worktree: -
@@ -468,8 +468,8 @@
   - raw: `9.1 Criar README.md com estrutura do projeto`
   - file: `.board/tasks/9-1-criar-readme-md-com-estrutura-do-projeto.json`
   - status: `blocked`
-  - depends_on: `1.1`, `2.1`
-  - blocks: -
+  - depends_on: `1.1`, `2.1`, `3.1`, `4.1`, `5.1`, `6.1`, `7.1`, `8.1`
+  - blocks: `9.2`
   - owner: -
   - branch: -
   - worktree: -
@@ -482,8 +482,8 @@
   - raw: `9.2 Adicionar seção "Como Usar" com exemplos de comandos`
   - file: `.board/tasks/9-2-adicionar-secao-como-usar-com-exemplos-de-comandos.json`
   - status: `blocked`
-  - depends_on: `6.1`, `6.2`, `6.3`
-  - blocks: -
+  - depends_on: `9.1`
+  - blocks: `9.3`
   - owner: -
   - branch: -
   - worktree: -
@@ -496,8 +496,8 @@
   - raw: `9.3 Adicionar seção "Exemplos" com output esperado`
   - file: `.board/tasks/9-3-adicionar-secao-exemplos-com-output-esperado.json`
   - status: `blocked`
-  - depends_on: `7.1`, `7.2`, `7.3`
-  - blocks: -
+  - depends_on: `9.2`
+  - blocks: `9.4`
   - owner: -
   - branch: -
   - worktree: -
@@ -510,7 +510,7 @@
   - raw: `9.4 Adicionar instruções de build e deploy`
   - file: `.board/tasks/9-4-adicionar-instrucoes-de-build-e-deploy.json`
   - status: `blocked`
-  - depends_on: `8.1`, `8.2`, `8.3`, `8.4`
+  - depends_on: `9.3`
   - blocks: -
   - owner: -
   - branch: -
@@ -524,8 +524,8 @@
   - raw: `10.1 Testar parser com email simples`
   - file: `.board/tasks/10-1-testar-parser-com-email-simples.json`
   - status: `blocked`
-  - depends_on: `6.1`, `7.1`
-  - blocks: `10.5`
+  - depends_on: `6.1`, `6.2`, `6.3`, `6.4`, `7.1`
+  - blocks: `10.2`
   - owner: -
   - branch: -
   - worktree: -
@@ -538,8 +538,8 @@
   - raw: `10.2 Testar parser com email com PDF`
   - file: `.board/tasks/10-2-testar-parser-com-email-com-pdf.json`
   - status: `blocked`
-  - depends_on: `6.1`, `7.2`
-  - blocks: `10.5`
+  - depends_on: `10.1`
+  - blocks: `10.3`
   - owner: -
   - branch: -
   - worktree: -
@@ -552,8 +552,8 @@
   - raw: `10.3 Testar validação de PDF`
   - file: `.board/tasks/10-3-testar-validacao-de-pdf.json`
   - status: `blocked`
-  - depends_on: `6.1`, `7.2`
-  - blocks: `10.5`
+  - depends_on: `10.2`
+  - blocks: `10.4`
   - owner: -
   - branch: -
   - worktree: -
@@ -566,7 +566,7 @@
   - raw: `10.4 Testar tratamento de erros com email malformado`
   - file: `.board/tasks/10-4-testar-tratamento-de-erros-com-email-malformado.json`
   - status: `blocked`
-  - depends_on: `6.1`, `7.3`
+  - depends_on: `10.3`
   - blocks: `10.5`
   - owner: -
   - branch: -
@@ -580,7 +580,7 @@
   - raw: `10.5 Testar CLI com diferentes caminhos de arquivo`
   - file: `.board/tasks/10-5-testar-cli-com-diferentes-caminhos-de-arquivo.json`
   - status: `blocked`
-  - depends_on: `10.1`, `10.2`, `10.3`, `10.4`
+  - depends_on: `10.4`
   - blocks: -
   - owner: -
   - branch: -

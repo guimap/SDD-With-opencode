@@ -7,11 +7,10 @@
   "section": "Testes",
   "description": "Testar parser com email com PDF",
   "dependsOn": [
-    "6.1",
-    "7.2"
+    "10.1"
   ],
   "blocks": [
-    "10.5"
+    "10.3"
   ],
   "parallelizable": false,
   "status": "blocked",

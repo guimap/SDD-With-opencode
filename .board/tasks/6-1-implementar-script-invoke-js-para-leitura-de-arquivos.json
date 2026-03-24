@@ -4,18 +4,18 @@
   "taskId": "6.1",
   "title": "Implementar script invoke.js para leitura de arquivos",
   "rawText": "6.1 Implementar script invoke.js para leitura de arquivos",
-  "section": "CLI/Handler",
+  "section": "CLI",
   "description": "Implementar script invoke.js para leitura de arquivos",
   "dependsOn": [
-    "5.3"
+    "5.1",
+    "5.2",
+    "5.3",
+    "5.4"
   ],
   "blocks": [
     "6.2",
-    "9.2",
-    "10.1",
-    "10.2",
-    "10.3",
-    "10.4"
+    "9.1",
+    "10.1"
   ],
   "parallelizable": false,
   "status": "blocked",

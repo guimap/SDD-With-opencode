@@ -12,7 +12,7 @@
   "blocks": [
     "5.2"
   ],
-  "parallelizable": true,
+  "parallelizable": false,
   "status": "blocked",
   "done": false,
   "failed": false,

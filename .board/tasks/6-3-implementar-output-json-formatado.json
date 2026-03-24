@@ -4,14 +4,14 @@
   "taskId": "6.3",
   "title": "Implementar output JSON formatado",
   "rawText": "6.3 Implementar output JSON formatado",
-  "section": "CLI/Handler",
+  "section": "CLI",
   "description": "Implementar output JSON formatado",
   "dependsOn": [
     "6.2"
   ],
   "blocks": [
     "6.4",
-    "9.2"
+    "10.1"
   ],
   "parallelizable": false,
   "status": "blocked",

@@ -1,0 +1,37 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+# Example:
+context: |
+  Tech stack: TypeScript, Node.js, Node.js, Terraform
+  We use conventional commits
+  Technologies: AWS, Lambda
+  Todos os artefatos devem estar em portugues
+  A estrutura do projeto deve seguir da seguinte forma:
+  .
+  ├── app/
+  │   └── src/
+  │       ├── handlers/
+  │       ├── services/ 
+  │       ├── repositories/ <-- HTTP or Database
+  │       ├── models/ <-- Data representation
+  │       ├── interfaces
+  │       └── pipelines/
+  │           ├── IPipeline.ts
+  │           ├── pipeline-type-one/
+  │           │   └── implementation.ts
+  │           └── pipeline-type-two/
+  │               └── implementation.ts
+  ├── infra/
+  │   ├── main.tf
+  │   └── module.tf
+  └── README.md
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+rules:
+  tasks:
+    - Break tasks into chunks of max 1 hours

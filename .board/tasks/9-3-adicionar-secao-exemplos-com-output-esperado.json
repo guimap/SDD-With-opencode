@@ -7,11 +7,11 @@
   "section": "Documentação",
   "description": "Adicionar seção \"Exemplos\" com output esperado",
   "dependsOn": [
-    "7.1",
-    "7.2",
-    "7.3"
+    "9.2"
   ],
-  "blocks": [],
+  "blocks": [
+    "9.4"
+  ],
   "parallelizable": false,
   "status": "blocked",
   "done": false,

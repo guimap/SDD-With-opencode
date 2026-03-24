@@ -7,8 +7,7 @@
   "section": "Testes",
   "description": "Testar tratamento de erros com email malformado",
   "dependsOn": [
-    "6.1",
-    "7.3"
+    "10.3"
   ],
   "blocks": [
     "10.5"

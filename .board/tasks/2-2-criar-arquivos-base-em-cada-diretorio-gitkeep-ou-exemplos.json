@@ -4,12 +4,15 @@
   "taskId": "2.2",
   "title": "Criar arquivos base em cada diretório (.gitkeep ou exemplos)",
   "rawText": "2.2 Criar arquivos base em cada diretório (.gitkeep ou exemplos)",
-  "section": "Estrutura de Diretórios",
+  "section": "Estrutura de diretórios",
   "description": "Criar arquivos base em cada diretório (.gitkeep ou exemplos)",
   "dependsOn": [
     "2.1"
   ],
-  "blocks": [],
+  "blocks": [
+    "3.1",
+    "4.1"
+  ],
   "parallelizable": false,
   "status": "blocked",
   "done": false,

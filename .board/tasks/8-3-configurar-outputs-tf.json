@@ -4,14 +4,13 @@
   "taskId": "8.3",
   "title": "Configurar outputs.tf",
   "rawText": "8.3 Configurar outputs.tf",
-  "section": "Infra Terraform",
+  "section": "Infraestrutura",
   "description": "Configurar outputs.tf",
   "dependsOn": [
     "8.2"
   ],
   "blocks": [
-    "8.4",
-    "9.4"
+    "8.4"
   ],
   "parallelizable": false,
   "status": "blocked",

@@ -4,7 +4,7 @@
   "taskId": "5.1",
   "title": "Implementar EmailParserService com parse básico",
   "rawText": "5.1 Implementar EmailParserService com parse básico",
-  "section": "Serviços Principais",
+  "section": "Serviços",
   "description": "Implementar EmailParserService com parse básico",
   "dependsOn": [
     "3.1",
@@ -13,7 +13,9 @@
     "3.4"
   ],
   "blocks": [
-    "5.3"
+    "5.3",
+    "6.1",
+    "9.1"
   ],
   "parallelizable": false,
   "status": "blocked",

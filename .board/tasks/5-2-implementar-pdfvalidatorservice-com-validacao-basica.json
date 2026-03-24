@@ -4,7 +4,7 @@
   "taskId": "5.2",
   "title": "Implementar PdfValidatorService com validação básica",
   "rawText": "5.2 Implementar PdfValidatorService com validação básica",
-  "section": "Serviços Principais",
+  "section": "Serviços",
   "description": "Implementar PdfValidatorService com validação básica",
   "dependsOn": [
     "4.1",
@@ -13,7 +13,8 @@
     "4.4"
   ],
   "blocks": [
-    "5.3"
+    "5.3",
+    "6.1"
   ],
   "parallelizable": false,
   "status": "blocked",

@@ -6,36 +6,55 @@
   "rawText": "7.3 Criar exemplos de arquivos MIME: malformed-email.mime",
   "section": "Exemplos",
   "description": "Criar exemplos de arquivos MIME: malformed-email.mime",
-  "dependsOn": [
-    "5.4"
-  ],
+  "dependsOn": [],
   "blocks": [
-    "7.4",
-    "9.3",
-    "10.4"
+    "7.4"
   ],
   "parallelizable": true,
-  "status": "blocked",
-  "done": false,
+  "status": "done",
+  "done": true,
   "failed": false,
   "blockedReason": null,
-  "owner": null,
+  "owner": "executor",
   "taskFile": ".board/tasks/7-3-criar-exemplos-de-arquivos-mime-malformed-email-mime.json",
-  "worktreePath": null,
-  "branch": null,
-  "logPath": null,
-  "dispatchedAt": null,
-  "startedAt": null,
-  "lastHeartbeatAt": null,
-  "completedAt": null,
-  "commit": null,
-  "tests": [],
-  "notes": [],
-  "artifacts": [],
+  "worktreePath": "worktree/lambda-processador-emails-base/7-3-criar-exemplos-de-arquivos-mime-malformed-email-mime",
+  "branch": "task/7-3-criar-exemplos-de-arquivos-mime-malformed-email-mime",
+  "logPath": ".board/logs/task-7-3.log",
+  "dispatchedAt": "2026-03-23T23:46:33.477Z",
+  "startedAt": "2026-03-23T23:47:05.899Z",
+  "lastHeartbeatAt": "2026-03-23T23:50:19.904Z",
+  "completedAt": "2026-03-23T23:50:19.904Z",
+  "commit": "7f52f18f604d2cceafbad8a84b832f7cb432dc3b",
+  "tests": [
+    "Criados exemplos de emails malformados para testes unitários"
+  ],
+  "notes": [
+    "Claim by executor at 2026-03-23T23:46:33.477Z",
+    "Iniciando implementação de exemplos de arquivos MIME malformados",
+    "Criados 8 exemplos de emails MIME malformados com README explicativo",
+    "Task concluída com sucesso. Exemplos criados seguem padrão estabelecido nas tasks 7.1 e 7.2."
+  ],
+  "artifacts": [
+    "examples/missing-headers.mime",
+    "examples/malformed-boundary.mime",
+    "examples/invalid-encoding.mime",
+    "examples/invalid-structure.mime",
+    "examples/invalid-pdf.mime",
+    "examples/truncated-email.mime",
+    "examples/empty-email.mime",
+    "examples/large-email.mime",
+    "examples/README.md"
+  ],
   "result": {
-    "summary": null,
-    "risks": [],
-    "nextSteps": []
+    "summary": "Criados 8 exemplos de arquivos MIME malformados para testar tratamento de erros no processador de emails. Cada exemplo cobre um tipo diferente de malformação conforme especificado nos requisitos.",
+    "risks": [
+      "Os exemplos podem não cobrir todos os casos de erro possíveis",
+      "Testes unitários precisarão ser criados para validar o tratamento de cada tipo de erro"
+    ],
+    "nextSteps": [
+      "Task 7.4 pode prosseguir para adicionar scripts de exemplo no package.json",
+      "Task 10.4 deve usar estes exemplos para testar tratamento de erros"
+    ]
   },
   "openspecSource": {
     "origin": "cli",

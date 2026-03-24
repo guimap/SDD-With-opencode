@@ -4,12 +4,14 @@
   "taskId": "6.4",
   "title": "Implementar tratamento de erros com mensagem padrão",
   "rawText": "6.4 Implementar tratamento de erros com mensagem padrão",
-  "section": "CLI/Handler",
+  "section": "CLI",
   "description": "Implementar tratamento de erros com mensagem padrão",
   "dependsOn": [
     "6.3"
   ],
-  "blocks": [],
+  "blocks": [
+    "10.1"
+  ],
   "parallelizable": false,
   "status": "blocked",
   "done": false,
