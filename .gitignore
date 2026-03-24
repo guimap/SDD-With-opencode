@@ -1,0 +1,5 @@
+.logs/
+.ruff_cache/
+worktree/
+.board/*/
+!.board/.gitkeep
