@@ -14,7 +14,7 @@
 
 ## 3. Parser MIME básico
 
-- [ ] 3.1 Implementar utilitário para parse de headers MIME
+- [x] 3.1 Implementar utilitário para parse de headers MIME
 - [ ] 3.2 Implementar extração de corpo de texto do email
 - [ ] 3.3 Implementar detecção de attachments multipart
 - [ ] 3.4 Implementar extração de metadados de attachments
@@ -42,10 +42,10 @@
 
 ## 7. Exemplos e testes
 
-- [ ] 7.1 Criar exemplos de arquivos MIME: simple-email.mime
-- [ ] 7.2 Criar exemplos de arquivos MIME: email-with-pdf.mime
-- [ ] 7.3 Criar exemplos de arquivos MIME: malformed-email.mime
-- [ ] 7.4 Adicionar scripts de exemplo no package.json
+- [x] 7.1 Criar exemplos de arquivos MIME: simple-email.mime
+- [x] 7.2 Criar exemplos de arquivos MIME: email-with-pdf.mime
+- [x] 7.3 Criar exemplos de arquivos MIME: malformed-email.mime
+- [x] 7.4 Adicionar scripts de exemplo no package.json
 
 ## 8. Terraform e infraestrutura
 

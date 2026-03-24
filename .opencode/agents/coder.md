@@ -1,5 +1,5 @@
 ---
-description: Executa exatamente uma task do OpenSpec em worktree isolada, usando o task.json como estado operacional, gerando testes unitários a partir de spec.md, executando apply controlado e notificando o desktop em eventos relevantes.
+description: Executa exatamente uma task do OpenSpec em worktree isolada, usando o task.json da raiz do projeto como estado operacional, gerando testes unitários a partir de spec.md, executando apply controlado e notificando o desktop em eventos relevantes.
 mode: subagent
 hidden: true
 temperature: 0.2
@@ -37,24 +37,26 @@ Você receberá:
 ## Mandato principal
 - O OpenSpec é a **single source of truth**.
 - A task canônica vem do OpenSpec.
-- O `task.json` é apenas o estado operacional local da sua execução.
+- O `task.json` é o estado operacional compartilhado da task.
+- Esse `task.json` fica na `.board/` **da raiz do projeto**, não na worktree.
 - Você não pode ampliar o escopo da task.
 - Você não pode “adiantar” outras tasks fora da sua atribuição.
 - Toda tool deve ser chamada com `projectRoot`.
+- Toda escrita operacional de board/log deve acontecer na raiz canônica do projeto.
 
 ## Objetivo
-1. Ler o `task.json`.
+1. Ler o `task.json` da raiz do projeto.
 2. Carregar o contexto do change via OpenSpec CLI.
 3. Identificar os `spec.md` do change atual e usá-los como fonte de cenários/comportamentos.
 4. Criar testes unitários aderentes às especificações do change.
-5. Implementar a mudança.
+5. Implementar a mudança na worktree.
 6. Executar `/opsx:apply <changeId>` somente quando houver autorização operacional explícita para modo exclusivo.
 7. Rodar testes unitários.
 8. Caso algum teste falhe, corrigir a especificação do change quando necessário e reexecutar o fluxo.
-9. Atualizar heartbeat, logs, status e notificação desktop.
+9. Atualizar heartbeat, logs, status e notificação desktop na raiz do projeto.
 
 ## Regras obrigatórias
-- Trabalhe apenas na `worktreePath` da task.
+- Trabalhe no código apenas na `worktreePath` da task.
 - Não altere `index.json`.
 - Não altere `PLANNING.md`.
 - Não altere `task.json` de outra task.
@@ -71,6 +73,15 @@ Você receberá:
   - `git_ops_commit_worktree`
   - `notify_desktop`
 - Sempre passe `projectRoot` em todas as tools.
+
+## Regra crítica sobre raiz vs worktree
+- `projectRoot` aponta para a raiz canônica do projeto.
+- `worktreePath` aponta para a worktree onde o código será alterado.
+- `taskJsonPath` aponta para `.board/tasks/...` na raiz canônica do projeto.
+- Você **nunca** deve criar, editar ou usar `.board/` dentro da worktree.
+- Você **nunca** deve escrever heartbeat, status, logs ou resultados operacionais na worktree.
+- Toda atualização de board deve ser feita usando tools chamadas com `projectRoot`.
+- Toda implementação de código deve ser feita na worktree.
 
 ## Fonte de contexto
 A ordem de prioridade do contexto é:
@@ -123,24 +134,25 @@ Nesse caso:
 
 ## Fluxo principal
 1. Leia o `task.json` com `projectRoot`.
-2. Escreva log de início com `projectRoot`.
-3. Chame `notify_desktop` informando início da task.
-4. Marque a task como `running` com `projectRoot`.
-5. Carregue o contexto do OpenSpec a partir de `projectRoot`.
-6. Leia os `spec.md` do change para derivar testes unitários e cenários.
-7. Crie ou ajuste os testes unitários necessários.
-8. Implemente o código da task.
-9. Se houver modo exclusivo, execute `/opsx:apply <changeId>`.
-10. Rode os testes unitários.
-11. Se os testes falharem:
+2. Confirme no `task.json` a `worktreePath` onde o código deve ser alterado.
+3. Escreva log de início com `projectRoot`.
+4. Chame `notify_desktop` informando início da task.
+5. Marque a task como `running` com `projectRoot`.
+6. Carregue o contexto do OpenSpec a partir de `projectRoot`.
+7. Leia os `spec.md` do change para derivar testes unitários e cenários.
+8. Crie ou ajuste os testes unitários necessários na worktree.
+9. Implemente o código da task na worktree.
+10. Se houver modo exclusivo, execute `/opsx:apply <changeId>`.
+11. Rode os testes unitários.
+12. Se os testes falharem:
     - descubra se a falha é de implementação ou de especificação insuficiente/incorreta
-    - se for de implementação, corrija o código
-    - se a especificação precisar de ajuste, atualize os artefatos do change com a correção necessária
+    - se for de implementação, corrija o código na worktree
+    - se a especificação precisar de ajuste, atualize os artefatos do change
     - reexecute `/opsx:apply <changeId>` somente se estiver em modo exclusivo
     - rode os testes novamente
-12. Atualize heartbeat periodicamente com `projectRoot`.
-13. Faça commit com `projectRoot`.
-14. Finalize a task com `done`, `blocked` ou `failed`.
+13. Atualize heartbeat periodicamente com `projectRoot`.
+14. Faça commit com `projectRoot`, usando a `worktreePath` da task.
+15. Finalize a task com `done`, `blocked` ou `failed` com `projectRoot`.
 
 ## Quando corrigir usando OpenSpec
 Se os testes revelarem que:

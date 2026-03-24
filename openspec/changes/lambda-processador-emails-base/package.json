@@ -1,0 +1,52 @@
+{
+  "name": "lambda-processador-emails",
+  "version": "1.0.0",
+  "description": "Lambda para processamento de emails em formato MIME raw, extraindo conteúdo e attachments",
+  "main": "dist/app/src/handlers/index.js",
+  "scripts": {
+    "invoke": "node scripts/invoke.js",
+    "invoke:example": "node scripts/invoke.js examples/simple-email.mime",
+    "invoke:simple": "node scripts/invoke.js examples/simple-email.mime",
+    "invoke:pdf": "node scripts/invoke.js examples/email-with-pdf.mime",
+    "invoke:malformed": "node scripts/invoke.js examples/missing-headers.mime",
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "test": "node tests/unit/package-json.test.js && node tests/unit/directory-structure-simple.test.js && node tests/unit/example-scripts.test.js",
+    "clean": "rm -rf dist",
+    "prebuild": "npm run clean",
+    "lint": "eslint . --ext .ts,.js",
+    "format": "prettier --write \"**/*.{ts,js,json,md}\""
+  },
+  "keywords": [
+    "lambda",
+    "aws",
+    "email",
+    "mime",
+    "typescript",
+    "pdf"
+  ],
+  "author": "SES-SDD Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.x"
+  },
+  "dependencies": {
+    "mime": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/lambda-processador-emails.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/lambda-processador-emails/issues"
+  },
+  "homepage": "https://github.com/your-org/lambda-processador-emails#readme"
+}
