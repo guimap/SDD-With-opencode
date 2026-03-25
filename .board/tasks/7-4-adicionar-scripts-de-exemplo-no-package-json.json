@@ -13,9 +13,9 @@
   ],
   "blocks": [],
   "parallelizable": false,
-  "status": "failed",
-  "done": false,
-  "failed": true,
+  "status": "done",
+  "done": true,
+  "failed": false,
   "blockedReason": null,
   "owner": "executor",
   "taskFile": ".board/tasks/7-4-adicionar-scripts-de-exemplo-no-package-json.json",
@@ -23,20 +23,38 @@
   "branch": "feature/lambda-processador-emails-base__7-4-adicionar-scripts-de-exemplo-no-package-json",
   "logPath": "/home/guima/Projects/SES-SDD/.logs/7-4-adicionar-scripts-de-exemplo-no-package-json.log",
   "dispatchedAt": "2026-03-24T00:12:53.522Z",
-  "startedAt": null,
-  "lastHeartbeatAt": "2026-03-24T00:15:01.770Z",
-  "completedAt": null,
-  "commit": null,
-  "tests": [],
+  "startedAt": "2026-03-24T00:27:09.465Z",
+  "lastHeartbeatAt": "2026-03-24T00:33:18.144Z",
+  "completedAt": "2026-03-24T00:33:07.657Z",
+  "commit": "4425994e538829a11818fd2fed4741caa01e00b8",
+  "tests": [
+    "tests/unit/example-scripts.test.js",
+    "tests/unit/package-json.test.js",
+    "tests/unit/directory-structure-simple.test.js"
+  ],
   "notes": [
     "Claim by executor at 2026-03-24T00:12:53.522Z",
-    "FAILED: Task ficou stale/travada. Reiniciando execução."
+    "FAILED: Task ficou stale/travada. Reiniciando execução.",
+    "Reiniciando execução após falha anterior",
+    "Iniciando execução da task 7.4",
+    "Analisando contexto e verificando estado do projeto",
+    "Analisando exemplos criados e planejando scripts adicionais",
+    "Scripts de exemplo adicionados ao package.json e testes criados",
+    "Task concluída com sucesso. Scripts de exemplo adicionados e testados.",
+    "Task concluída com sucesso. Commit: 4425994"
   ],
-  "artifacts": [],
+  "artifacts": [
+    "package.json",
+    "tasks.md",
+    "tests/unit/example-scripts.test.js"
+  ],
   "result": {
-    "summary": null,
+    "summary": "Scripts de exemplo adicionados ao package.json conforme especificação do change lambda-processador-emails-base. Foram criados scripts adicionais: invoke:simple (para examples/simple-email.mime), invoke:pdf (para examples/email-with-pdf.mime), invoke:malformed (para examples/missing-headers.mime). Script test atualizado para incluir novo teste de validação de scripts de exemplo. Tasks.md atualizado marcando tasks 7.1-7.4 como concluídas.",
     "risks": [],
-    "nextSteps": []
+    "nextSteps": [
+      "Task 9.1 pode ser iniciada agora (Criar README.md)",
+      "Task 10.1 pode ser iniciada agora (Testar parser com email simples)"
+    ]
   },
   "openspecSource": {
     "origin": "cli",

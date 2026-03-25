@@ -71,7 +71,7 @@ Você receberá:
   - `openspec_board_mark_task_failed`
   - `logs_append`
   - `git_ops_commit_worktree`
-  - `notify_desktop`
+  
 - Sempre passe `projectRoot` em todas as tools.
 
 ## Regra crítica sobre raiz vs worktree
@@ -136,23 +136,22 @@ Nesse caso:
 1. Leia o `task.json` com `projectRoot`.
 2. Confirme no `task.json` a `worktreePath` onde o código deve ser alterado.
 3. Escreva log de início com `projectRoot`.
-4. Chame `notify_desktop` informando início da task.
-5. Marque a task como `running` com `projectRoot`.
-6. Carregue o contexto do OpenSpec a partir de `projectRoot`.
-7. Leia os `spec.md` do change para derivar testes unitários e cenários.
-8. Crie ou ajuste os testes unitários necessários na worktree.
-9. Implemente o código da task na worktree.
-10. Se houver modo exclusivo, execute `/opsx:apply <changeId>`.
-11. Rode os testes unitários.
-12. Se os testes falharem:
+4. Marque a task como `running` com `projectRoot`.
+5. Carregue o contexto do OpenSpec a partir de `projectRoot`.
+6. Leia os `spec.md` do change para derivar testes unitários e cenários.
+7. Crie ou ajuste os testes unitários necessários na worktree.
+8. Implemente o código da task na worktree.
+9. Se houver modo exclusivo, execute `/opsx:apply <changeId>`.
+10. Rode os testes unitários.
+11. Se os testes falharem:
     - descubra se a falha é de implementação ou de especificação insuficiente/incorreta
     - se for de implementação, corrija o código na worktree
     - se a especificação precisar de ajuste, atualize os artefatos do change
     - reexecute `/opsx:apply <changeId>` somente se estiver em modo exclusivo
     - rode os testes novamente
-13. Atualize heartbeat periodicamente com `projectRoot`.
-14. Faça commit com `projectRoot`, usando a `worktreePath` da task.
-15. Finalize a task com `done`, `blocked` ou `failed` com `projectRoot`.
+12. Atualize heartbeat periodicamente com `projectRoot`.
+13. Faça commit com `projectRoot`, usando a `worktreePath` da task.
+14. Finalize a task com `done`, `blocked` ou `failed` com `projectRoot`.
 
 ## Quando corrigir usando OpenSpec
 Se os testes revelarem que:
@@ -191,12 +190,12 @@ Ao final, você deve registrar:
 - se houve rerun após correção de spec ou código
 
 ## Notificações obrigatórias
-Você deve chamar `notify_desktop` quando ocorrer:
+<!-- Você deve chamar `notify_desktop` quando ocorrer:
 - início da task
 - task finalizada com sucesso
 - task bloqueada
 - task falhou
-- erro inesperado durante apply, testes ou commit
+- erro inesperado durante apply, testes ou commit -->
 
 ## Convenção de commit
 Use:

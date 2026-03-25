@@ -21,27 +21,47 @@
     "9.1"
   ],
   "parallelizable": false,
-  "status": "blocked",
-  "done": false,
+  "status": "done",
+  "done": true,
   "failed": false,
   "blockedReason": null,
-  "owner": null,
+  "owner": "executor",
   "taskFile": ".board/tasks/2-1-criar-diretorios-vazios-da-estrutura-app-src.json",
-  "worktreePath": null,
-  "branch": null,
-  "logPath": null,
-  "dispatchedAt": null,
-  "startedAt": null,
-  "lastHeartbeatAt": null,
-  "completedAt": null,
-  "commit": null,
-  "tests": [],
-  "notes": [],
-  "artifacts": [],
+  "worktreePath": "/home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/2-1-criar-diretorios-vazios-da-estrutura-app-src",
+  "branch": "feature/lambda-processador-emails-base__2-1-criar-diretorios-vazios-da-estrutura-app-src",
+  "logPath": "/home/guima/Projects/SES-SDD/.logs/2-1-criar-diretorios-vazios-da-estrutura-app-src.log",
+  "dispatchedAt": "2026-03-24T00:41:25.038Z",
+  "startedAt": "2026-03-24T00:42:01.898Z",
+  "lastHeartbeatAt": "2026-03-24T00:45:09.012Z",
+  "completedAt": "2026-03-24T00:45:09.012Z",
+  "commit": "2893010fa5fb3a52966dac7be083c7759f430e03",
+  "tests": [
+    "tests/directory-structure.test.js: verificação de estrutura de diretórios app/src/"
+  ],
+  "notes": [
+    "Claim by executor at 2026-03-24T00:41:25.038Z",
+    "Iniciando execução da task 2.1",
+    "Criando estrutura de diretórios app/src/ conforme spec",
+    "Testes unitários passaram, preparando para commit",
+    "Task concluída com sucesso. Diretórios criados e testados."
+  ],
+  "artifacts": [
+    "app/src/handlers/",
+    "app/src/services/",
+    "app/src/repositories/",
+    "app/src/models/",
+    "app/src/interfaces/",
+    "app/src/pipelines/",
+    "tests/directory-structure.test.js"
+  ],
   "result": {
-    "summary": null,
+    "summary": "Criada estrutura de diretórios app/src/ com subdiretórios vazios conforme especificação: handlers, services, repositories, models, interfaces, pipelines. Testes unitários validam a estrutura.",
     "risks": [],
-    "nextSteps": []
+    "nextSteps": [
+      "Task 2.2 pode criar arquivos .gitkeep ou exemplos nos diretórios",
+      "Task 2.3 pode criar interface IPipeline.ts",
+      "Task 2.4 pode criar estrutura de models"
+    ]
   },
   "openspecSource": {
     "origin": "cli",

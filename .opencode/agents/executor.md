@@ -13,6 +13,7 @@ permission:
     "ls *": allow
     "find *": allow
     "head *": allow
+    "date *": allow
   webfetch: deny
   task:
     "*": deny

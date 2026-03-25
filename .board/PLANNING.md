@@ -8,12 +8,12 @@
 - source: `OpenSpec CLI JSON`
 
 ## Counters
-- blocked: **31**
+- blocked: **14**
 - ready: **0**
 - claimed: **0**
-- running: **0**
-- done: **7**
-- failed: **3**
+- running: **1**
+- done: **26**
+- failed: **0**
 
 ## Tasks
 - [x] 1.1 Criar estrutura de diretórios base
@@ -58,229 +58,229 @@
   - blocked_reason: -
   - notes: Claim by executor at 2026-03-24T00:06:50.163Z | Iniciando configuração do tsconfig.json para TypeScript Lambda | Analisando spec e package.json existente. Criando testes unitários para tsconfig.json | tsconfig.json criado. Executando testes unitários para validação | tsconfig.json criado e testado com sucesso. TypeScript compilando corretamente para Lambda Node.js
 
-- [ ] 1.4 Configurar .gitignore e outros arquivos de configuração
+- [x] 1.4 Configurar .gitignore e outros arquivos de configuração
   - raw: `1.4 Configurar .gitignore e outros arquivos de configuração`
   - file: `.board/tasks/1-4-configurar-gitignore-e-outros-arquivos-de-configuracao.json`
-  - status: `failed`
+  - status: `done`
   - depends_on: `1.1`
   - blocks: `2.1`
   - owner: executor
   - branch: feature/lambda-processador-emails-base__1-4-configurar-gitignore-e-outros-arquivos-de-configuracao
   - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/1-4-configurar-gitignore-e-outros-arquivos-de-configuracao
   - log: /home/guima/Projects/SES-SDD/.logs/1-4-configurar-gitignore-e-outros-arquivos-de-configuracao.log
-  - heartbeat: 2026-03-24T00:25:16.254Z
+  - heartbeat: 2026-03-24T00:26:12.629Z
   - blocked_reason: -
-  - notes: Claim by executor at 2026-03-24T00:12:38.792Z | Iniciando implementação da task 1.4 | FAILED: Task travada/stale. Reiniciando execução. | Arquivos de configuração criados e testados com sucesso
+  - notes: Claim by executor at 2026-03-24T00:12:38.792Z | Iniciando implementação da task 1.4 | FAILED: Task travada/stale. Reiniciando execução. | Arquivos de configuração criados e testados com sucesso | Task concluída com sucesso. Todos os arquivos de configuração foram criados e testados. 33 testes unitários passaram.
 
-- [ ] 2.1 Criar diretórios vazios da estrutura app/src/
+- [x] 2.1 Criar diretórios vazios da estrutura app/src/
   - raw: `2.1 Criar diretórios vazios da estrutura app/src/`
   - file: `.board/tasks/2-1-criar-diretorios-vazios-da-estrutura-app-src.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `1.1`, `1.2`, `1.3`, `1.4`
   - blocks: `2.2`, `2.3`, `2.4`, `3.1`, `4.1`, `9.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__2-1-criar-diretorios-vazios-da-estrutura-app-src
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/2-1-criar-diretorios-vazios-da-estrutura-app-src
+  - log: /home/guima/Projects/SES-SDD/.logs/2-1-criar-diretorios-vazios-da-estrutura-app-src.log
+  - heartbeat: 2026-03-24T00:45:09.012Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T00:41:25.038Z | Iniciando execução da task 2.1 | Criando estrutura de diretórios app/src/ conforme spec | Testes unitários passaram, preparando para commit | Task concluída com sucesso. Diretórios criados e testados.
 
-- [ ] 2.2 Criar arquivos base em cada diretório (.gitkeep ou exemplos)
+- [x] 2.2 Criar arquivos base em cada diretório (.gitkeep ou exemplos)
   - raw: `2.2 Criar arquivos base em cada diretório (.gitkeep ou exemplos)`
   - file: `.board/tasks/2-2-criar-arquivos-base-em-cada-diretorio-gitkeep-ou-exemplos.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `2.1`
   - blocks: `3.1`, `4.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__2-2-criar-arquivos-base-em-cada-diretorio-gitkeep-ou-exemplos
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/2-2-criar-arquivos-base-em-cada-diretorio-gitkeep-ou-exemplos
+  - log: /home/guima/Projects/SES-SDD/.logs/2-2-criar-arquivos-base-em-cada-diretorio-gitkeep-ou-exemplos.log
+  - heartbeat: 2026-03-24T01:04:55.780Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T00:55:50.255Z | Iniciando execução da task 2.2 | Arquivos base criados em todos os diretórios com .gitkeep e README.md. Testes unitários implementados e passando.
 
-- [ ] 2.3 Criar interface IPipeline.ts básica
+- [x] 2.3 Criar interface IPipeline.ts básica
   - raw: `2.3 Criar interface IPipeline.ts básica`
   - file: `.board/tasks/2-3-criar-interface-ipipeline-ts-basica.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `2.1`
   - blocks: `3.1`, `4.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__2-3-criar-interface-ipipeline-ts-basica
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/2-3-criar-interface-ipipeline-ts-basica
+  - log: /home/guima/Projects/SES-SDD/.logs/2-3-criar-interface-ipipeline-ts-basica.log
+  - heartbeat: 2026-03-24T01:12:53.316Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T00:56:05.616Z | Iniciando implementação da interface IPipeline.ts | Analisando especificações e preparando para criar interface IPipeline.ts | Interface IPipeline.ts criada com testes unitários. Preparando para executar testes. | Interface IPipeline.ts criada com sucesso. Testes unitários passaram. Preparando commit.
 
-- [ ] 2.4 Criar estrutura de models para email e attachments
+- [x] 2.4 Criar estrutura de models para email e attachments
   - raw: `2.4 Criar estrutura de models para email e attachments`
   - file: `.board/tasks/2-4-criar-estrutura-de-models-para-email-e-attachments.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `2.1`
   - blocks: `3.1`, `4.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__2-4-criar-estrutura-de-models-para-email-e-attachments
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/2-4-criar-estrutura-de-models-para-email-e-attachments
+  - log: /home/guima/Projects/SES-SDD/.logs/2-4-criar-estrutura-de-models-para-email-e-attachments.log
+  - heartbeat: 2026-03-24T01:19:47.372Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T00:56:20.718Z | Iniciando implementação de models para email e attachments | Analisando specs e estrutura existente para criar models | Carregando contexto do OpenSpec e specs do change | Analisando models existentes e criando testes unitários | Models criados com sucesso. Criando testes de validação | Models criados e testados com sucesso. Verificando se há necessidade de ajustes
 
-- [ ] 3.1 Implementar utilitário para parse de headers MIME
+- [x] 3.1 Implementar utilitário para parse de headers MIME
   - raw: `3.1 Implementar utilitário para parse de headers MIME`
   - file: `.board/tasks/3-1-implementar-utilitario-para-parse-de-headers-mime.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `2.1`, `2.2`, `2.3`, `2.4`
   - blocks: `3.2`, `3.3`, `5.1`, `9.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__3-1-implementar-utilitario-para-parse-de-headers-mime
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/3-1-implementar-utilitario-para-parse-de-headers-mime
+  - log: /home/guima/Projects/SES-SDD/.logs/3-1-implementar-utilitario-para-parse-de-headers-mime.log
+  - heartbeat: 2026-03-24T01:53:22.496Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T01:43:07.108Z | Iniciando implementação do utilitário para parse de headers MIME | Iniciando implementação do utilitário para parse de headers MIME | Analisando requisitos e preparando implementação do utilitário de parse de headers MIME | Criando utilitário MimeHeaderParser e testes unitários | Preparando para executar testes do utilitário MIME header parser | Testes do utilitário MIME header parser passaram com sucesso (21/21) | Task crítica concluída - desbloqueia tasks 3.2, 3.3, 5.1 e 9.1
 
-- [ ] 3.2 Implementar extração de corpo de texto do email
+- [x] 3.2 Implementar extração de corpo de texto do email
   - raw: `3.2 Implementar extração de corpo de texto do email`
   - file: `.board/tasks/3-2-implementar-extracao-de-corpo-de-texto-do-email.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `3.1`
   - blocks: `5.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__3-2-implementar-extracao-de-corpo-de-texto-do-email
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/3-2-implementar-extracao-de-corpo-de-texto-do-email
+  - log: /home/guima/Projects/SES-SDD/.logs/3-2-implementar-extracao-de-corpo-de-texto-do-email.log
+  - heartbeat: 2026-03-24T02:16:36.884Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T02:01:28.685Z | Iniciando implementação da extração de corpo de texto do email | Carregando contexto do OpenSpec | Verificando se há modo exclusivo para apply | Implementação concluída, testes passando
 
-- [ ] 3.3 Implementar detecção de attachments multipart
+- [x] 3.3 Implementar detecção de attachments multipart
   - raw: `3.3 Implementar detecção de attachments multipart`
   - file: `.board/tasks/3-3-implementar-deteccao-de-attachments-multipart.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `3.1`
   - blocks: `3.4`, `5.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__3-3-implementar-deteccao-de-attachments-multipart
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/3-3-implementar-deteccao-de-attachments-multipart
+  - log: /home/guima/Projects/SES-SDD/.logs/3-3-implementar-deteccao-de-attachments-multipart.log
+  - heartbeat: 2026-03-24T02:15:28.015Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T02:01:34.585Z | Iniciando implementação da detecção de attachments multipart | Carregando contexto do OpenSpec para entender especificações | Analisando implementação da task 3.1 e planejando detecção de attachments multipart | Implementado MultipartDetector com testes unitários. Executando testes... | Testes falhando - analisando problemas na implementação do MultipartDetector | Todos os testes unitários passando. Implementação do MultipartDetector concluída com sucesso.
 
-- [ ] 3.4 Implementar extração de metadados de attachments
+- [x] 3.4 Implementar extração de metadados de attachments
   - raw: `3.4 Implementar extração de metadados de attachments`
   - file: `.board/tasks/3-4-implementar-extracao-de-metadados-de-attachments.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `3.3`
   - blocks: `5.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__3-4-implementar-extracao-de-metadados-de-attachments
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/3-4-implementar-extracao-de-metadados-de-attachments
+  - log: /home/guima/Projects/SES-SDD/.logs/3-4-implementar-extracao-de-metadados-de-attachments.log
+  - heartbeat: 2026-03-25T01:48:08.329Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-25T00:48:01.831Z | Iniciando implementação de extração de metadados de attachments | Analisando implementação da task 3.3 e planejando extração de metadados de attachments | Analisando implementação da task 3.3 e planejando extração de metadados de attachments | Analisando implementação existente e integrando com MultipartDetector da task 3.3 | Criados testes unitários para AttachmentMetadataExtractor | Testes unitários implementados e passando. Verificando implementação completa. | Verificando implementação existente e executando testes
 
-- [ ] 4.1 Implementar validação de assinatura PDF (%PDF-)
+- [x] 4.1 Implementar validação de assinatura PDF (%PDF-)
   - raw: `4.1 Implementar validação de assinatura PDF (%PDF-)`
   - file: `.board/tasks/4-1-implementar-validacao-de-assinatura-pdf-pdf.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `2.1`, `2.2`, `2.3`, `2.4`
   - blocks: `4.2`, `4.3`, `4.4`, `5.2`, `9.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__4-1-implementar-validacao-de-assinatura-pdf-pdf
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/4-1-implementar-validacao-de-assinatura-pdf-pdf
+  - log: /home/guima/Projects/SES-SDD/.logs/4-1-implementar-validacao-de-assinatura-pdf-pdf.log
+  - heartbeat: 2026-03-24T01:51:39.327Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T01:43:12.932Z | Iniciando implementação da validação de assinatura PDF | Carregando contexto do OpenSpec e specs do change | Analisando estrutura do projeto e verificando dependências da task | Criando estrutura de diretórios e implementando PdfValidatorService | Preparando para commit da implementação de validação de PDF
 
-- [ ] 4.2 Adicionar TODO para validação de mime type
+- [x] 4.2 Adicionar TODO para validação de mime type
   - raw: `4.2 Adicionar TODO para validação de mime type`
   - file: `.board/tasks/4-2-adicionar-todo-para-validacao-de-mime-type.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `4.1`
   - blocks: `5.2`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__4-2-adicionar-todo-para-validacao-de-mime-type
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/4-2-adicionar-todo-para-validacao-de-mime-type
+  - log: /home/guima/Projects/SES-SDD/.logs/4-2-adicionar-todo-para-validacao-de-mime-type.log
+  - heartbeat: 2026-03-24T02:07:10.958Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T02:01:40.480Z | Iniciando adição de TODO para validação de mime type | Carregando contexto do OpenSpec | Analisando código existente para adicionar TODO de validação de mime type | TODO adicionado no PdfValidatorService e documentação criada
 
-- [ ] 4.3 Adicionar TODO para validação de conteúdo PDF
+- [x] 4.3 Adicionar TODO para validação de conteúdo PDF
   - raw: `4.3 Adicionar TODO para validação de conteúdo PDF`
   - file: `.board/tasks/4-3-adicionar-todo-para-validacao-de-conteudo-pdf.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `4.1`
   - blocks: `5.2`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__4-3-adicionar-todo-para-validacao-de-conteudo-pdf
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/4-3-adicionar-todo-para-validacao-de-conteudo-pdf
+  - log: /home/guima/Projects/SES-SDD/.logs/4-3-adicionar-todo-para-validacao-de-conteudo-pdf.log
+  - heartbeat: 2026-03-24T02:14:06.139Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T02:01:46.437Z | Iniciando adição de TODO para validação de conteúdo PDF | Carregando contexto do OpenSpec | Explorando worktree para encontrar código existente | Preparando para adicionar TODO no código | Executando testes unitários | Preparando para commit das alterações | Commit realizado com sucesso, marcando task como done
 
-- [ ] 4.4 Implementar limite de tamanho de arquivo (10MB)
+- [x] 4.4 Implementar limite de tamanho de arquivo (10MB)
   - raw: `4.4 Implementar limite de tamanho de arquivo (10MB)`
   - file: `.board/tasks/4-4-implementar-limite-de-tamanho-de-arquivo-10mb.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `4.1`
   - blocks: `5.2`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__4-4-implementar-limite-de-tamanho-de-arquivo-10mb
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/4-4-implementar-limite-de-tamanho-de-arquivo-10mb
+  - log: /home/guima/Projects/SES-SDD/.logs/4-4-implementar-limite-de-tamanho-de-arquivo-10mb.log
+  - heartbeat: 2026-03-24T02:17:44.580Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T02:01:52.802Z | Iniciando implementação do limite de tamanho de arquivo (10MB) | Carregando contexto do OpenSpec para entender requisitos de limite de tamanho | Analisando estrutura do projeto na worktree para implementar validação de tamanho | Criando estrutura para implementar validação de tamanho de arquivo MIME | Executando testes unitários da implementação | Preparando para commit da implementação de limite de tamanho
 
-- [ ] 5.1 Implementar EmailParserService com parse básico
+- [x] 5.1 Implementar EmailParserService com parse básico
   - raw: `5.1 Implementar EmailParserService com parse básico`
   - file: `.board/tasks/5-1-implementar-emailparserservice-com-parse-basico.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `3.1`, `3.2`, `3.3`, `3.4`
   - blocks: `5.3`, `6.1`, `9.1`
   - owner: -
   - branch: -
   - worktree: -
   - log: -
-  - heartbeat: -
+  - heartbeat: 2026-03-25T02:18:41.745Z
   - blocked_reason: -
-  - notes: -
+  - notes: Criando worktree e carregando contexto do OpenSpec | Verificando se utilitários das tasks 3.1-3.4 estão disponíveis | EmailParserService implementado com integração de todos os utilitários | EmailParserService implementado, corrigindo testes finais | Task concluída pelo coder com commit ecb24f5. Implementação integra todos os utilitários das tasks 3.1-3.4 para parsing completo de emails MIME.
 
-- [ ] 5.2 Implementar PdfValidatorService com validação básica
+- [x] 5.2 Implementar PdfValidatorService com validação básica
   - raw: `5.2 Implementar PdfValidatorService com validação básica`
   - file: `.board/tasks/5-2-implementar-pdfvalidatorservice-com-validacao-basica.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `4.1`, `4.2`, `4.3`, `4.4`
   - blocks: `5.3`, `6.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__5-2-implementar-pdfvalidatorservice-com-validacao-basica
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/5-2-implementar-pdfvalidatorservice-com-validacao-basica
+  - log: /home/guima/Projects/SES-SDD/.logs/5-2-implementar-pdfvalidatorservice-com-validacao-basica.log
+  - heartbeat: 2026-03-25T01:14:49.965Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-25T00:48:19.843Z | Iniciando implementação do PdfValidatorService | Verificando estrutura do projeto e executando apply para criar base | Implementando estrutura base do projeto primeiro | Analisando implementação existente do PdfValidatorService e verificando o que precisa ser completado | Analisando implementação existente e identificando melhorias para o PdfValidatorService | Implementado melhorias no PdfValidatorService: validação de mime type, integração de validação de tamanho, atualização do attachment
 
 - [ ] 5.3 Implementar EmailProcessorService que orquestra o processamento
   - raw: `5.3 Implementar EmailProcessorService que orquestra o processamento`
   - file: `.board/tasks/5-3-implementar-emailprocessorservice-que-orquestra-o-processamento.json`
-  - status: `blocked`
+  - status: `running`
   - depends_on: `5.1`, `5.2`
   - blocks: `5.4`, `6.1`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__5-3-implementar-emailprocessorservice-que-orquestra-o-processamento
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/5-3-implementar-emailprocessorservice-que-orquestra-o-processamento
+  - log: /home/guima/Projects/SES-SDD/.logs/5-3-implementar-emailprocessorservice-que-orquestra-o-processamento.log
+  - heartbeat: 2026-03-25T02:19:47.771Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-25T02:19:19.732Z | Starting implementation of EmailProcessorService
 
 - [ ] 5.4 Implementar tratamento de exceções com mensagem padrão
   - raw: `5.4 Implementar tratamento de exceções com mensagem padrão`
@@ -394,19 +394,19 @@
   - blocked_reason: -
   - notes: Claim by executor at 2026-03-23T23:46:33.477Z | Iniciando implementação de exemplos de arquivos MIME malformados | Criados 8 exemplos de emails MIME malformados com README explicativo | Task concluída com sucesso. Exemplos criados seguem padrão estabelecido nas tasks 7.1 e 7.2.
 
-- [ ] 7.4 Adicionar scripts de exemplo no package.json
+- [x] 7.4 Adicionar scripts de exemplo no package.json
   - raw: `7.4 Adicionar scripts de exemplo no package.json`
   - file: `.board/tasks/7-4-adicionar-scripts-de-exemplo-no-package-json.json`
-  - status: `failed`
+  - status: `done`
   - depends_on: `7.1`, `7.2`, `7.3`
   - blocks: -
   - owner: executor
   - branch: feature/lambda-processador-emails-base__7-4-adicionar-scripts-de-exemplo-no-package-json
   - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/7-4-adicionar-scripts-de-exemplo-no-package-json
   - log: /home/guima/Projects/SES-SDD/.logs/7-4-adicionar-scripts-de-exemplo-no-package-json.log
-  - heartbeat: 2026-03-24T00:15:01.770Z
+  - heartbeat: 2026-03-24T00:33:18.144Z
   - blocked_reason: -
-  - notes: Claim by executor at 2026-03-24T00:12:53.522Z | FAILED: Task ficou stale/travada. Reiniciando execução.
+  - notes: Claim by executor at 2026-03-24T00:12:53.522Z | FAILED: Task ficou stale/travada. Reiniciando execução. | Reiniciando execução após falha anterior | Iniciando execução da task 7.4 | Analisando contexto e verificando estado do projeto | Analisando exemplos criados e planejando scripts adicionais | Scripts de exemplo adicionados ao package.json e testes criados | Task concluída com sucesso. Scripts de exemplo adicionados e testados. | Task concluída com sucesso. Commit: 4425994
 
 - [x] 8.1 Configurar main.tf com Lambda básica
   - raw: `8.1 Configurar main.tf com Lambda básica`
@@ -422,47 +422,47 @@
   - blocked_reason: -
   - notes: Claim by executor at 2026-03-23T23:50:51.211Z | Iniciando implementação da configuração de Lambda básica em main.tf | Criando estrutura de diretórios e arquivo main.tf para Lambda básica | Configuração Terraform criada com sucesso, executando commit | Task concluída com sucesso. Configuração Terraform básica pronta para uso. Testes unitários validam estrutura correta.
 
-- [ ] 8.2 Configurar variables.tf com parâmetros
+- [x] 8.2 Configurar variables.tf com parâmetros
   - raw: `8.2 Configurar variables.tf com parâmetros`
   - file: `.board/tasks/8-2-configurar-variables-tf-com-parametros.json`
-  - status: `failed`
+  - status: `done`
   - depends_on: `8.1`
   - blocks: `8.3`
   - owner: executor
   - branch: feature/lambda-processador-emails-base__8-2-configurar-variables-tf-com-parametros
   - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/8-2-configurar-variables-tf-com-parametros
   - log: /home/guima/Projects/SES-SDD/.logs/8-2-configurar-variables-tf-com-parametros.log
-  - heartbeat: 2026-03-24T00:15:07.878Z
+  - heartbeat: 2026-03-24T00:40:38.983Z
   - blocked_reason: -
-  - notes: Claim by executor at 2026-03-24T00:13:06.150Z | FAILED: Task ficou stale/travada. Reiniciando execução.
+  - notes: Claim by executor at 2026-03-24T00:13:06.150Z | FAILED: Task ficou stale/travada. Reiniciando execução. | Reiniciando execução após falha anterior | Analisando arquivos Terraform da task 8.1 para configurar variables.tf com parâmetros | Variables.tf configurado com 18 parâmetros, validações e valores padrão sensíveis | Task concluída com sucesso após reinício. Commit: db0db690fcab2af931aaa38396e04721276d57b9
 
-- [ ] 8.3 Configurar outputs.tf
+- [x] 8.3 Configurar outputs.tf
   - raw: `8.3 Configurar outputs.tf`
   - file: `.board/tasks/8-3-configurar-outputs-tf.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `8.2`
   - blocks: `8.4`
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__8-3-configurar-outputs-tf
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/8-3-configurar-outputs-tf
+  - log: /home/guima/Projects/SES-SDD/.logs/8-3-configurar-outputs-tf.log
+  - heartbeat: 2026-03-24T00:51:00.652Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T00:41:37.056Z | Iniciando implementação de outputs.tf | Verificando estado do projeto e preparando para executar apply | Criando estrutura de diretórios e arquivo outputs.tf | Arquivos Terraform criados e testados com sucesso | Task concluída com sucesso. Foram criados os arquivos main.tf, variables.tf e outputs.tf para permitir o funcionamento completo da infraestrutura Terraform.
 
-- [ ] 8.4 Configurar IAM role mínima para Lambda
+- [x] 8.4 Configurar IAM role mínima para Lambda
   - raw: `8.4 Configurar IAM role mínima para Lambda`
   - file: `.board/tasks/8-4-configurar-iam-role-minima-para-lambda.json`
-  - status: `blocked`
+  - status: `done`
   - depends_on: `8.3`
   - blocks: -
-  - owner: -
-  - branch: -
-  - worktree: -
-  - log: -
-  - heartbeat: -
+  - owner: executor
+  - branch: feature/lambda-processador-emails-base__8-4-configurar-iam-role-minima-para-lambda
+  - worktree: /home/guima/Projects/SES-SDD/worktree/lambda-processador-emails-base/8-4-configurar-iam-role-minima-para-lambda
+  - log: /home/guima/Projects/SES-SDD/.logs/8-4-configurar-iam-role-minima-para-lambda.log
+  - heartbeat: 2026-03-24T02:36:59.844Z
   - blocked_reason: -
-  - notes: -
+  - notes: Claim by executor at 2026-03-24T00:56:33.633Z | FAILED: stale - claimed but never started, worktree empty, no activity for >15 minutes | Iniciando configuração de IAM role mínima para Lambda | Políticas IAM configuradas com princípio do menor privilégio. Criados testes e documentação. | Task 8.4 corrigida com sucesso. Implementadas políticas IAM customizadas seguindo princípio do menor privilégio. Todas políticas são opcionais e configuráveis via variáveis.
 
 - [ ] 9.1 Criar README.md com estrutura do projeto
   - raw: `9.1 Criar README.md com estrutura do projeto`
