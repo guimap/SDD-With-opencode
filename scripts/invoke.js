@@ -5,29 +5,48 @@ const path = require('path');
 
 /**
  * Script CLI para invocar a lambda localmente
- * Uso: node scripts/invoke.js <path-to-mime-file>
+ * Uso: node scripts/invoke.js <path-to-mime-file> [--json-only]
  */
 
 function main() {
   // Verificar argumentos
-  if (process.argv.length < 3) {
-    console.error('Uso: node scripts/invoke.js <path-to-mime-file>');
+  const args = process.argv.slice(2);
+  const jsonOnlyFlag = args.includes('--json-only');
+  const filePath = args.find(arg => !arg.startsWith('--'));
+  
+  if (!filePath) {
+    console.error('Erro: Caminho do arquivo MIME não especificado');
+    console.error('Uso: node scripts/invoke.js <path-to-mime-file> [--json-only]');
+    console.error('');
+    console.error('Exemplos:');
+    console.error('  node scripts/invoke.js examples/simple-email.mime');
+    console.error('  node scripts/invoke.js examples/email-with-pdf.mime');
     process.exit(1);
   }
 
-  const filePath = process.argv[2];
   const startTime = Date.now();
 
   try {
     // Verificar se arquivo existe
     if (!fs.existsSync(filePath)) {
-      const error = {
-        success: false,
-        error: 'Arquivo não encontrado',
-        details: `O arquivo ${filePath} não foi encontrado`,
-        path: filePath
-      };
-      console.error(JSON.stringify(error, null, 2));
+      console.error('Erro: Arquivo não encontrado');
+      console.error(`O arquivo ${filePath} não foi encontrado`);
+      process.exit(1);
+    }
+
+    // Verificar se é um arquivo (não diretório)
+    const stats = fs.statSync(filePath);
+    if (stats.isDirectory()) {
+      console.error('Erro: O caminho especificado não é um arquivo');
+      console.error(`${filePath} é um diretório, não um arquivo`);
+      process.exit(1);
+    }
+
+    // Verificar tamanho máximo (10MB)
+    const maxSizeBytes = 10 * 1024 * 1024; // 10MB
+    if (stats.size > maxSizeBytes) {
+      console.error('Erro: Arquivo excede limite de 10MB');
+      console.error(`Arquivo tem ${(stats.size / (1024 * 1024)).toFixed(1)}MB, limite é 10MB`);
       process.exit(1);
     }
 
@@ -42,24 +61,28 @@ function main() {
         details: 'O arquivo MIME está vazio ou contém apenas espaços em branco',
         path: filePath
       };
-      console.error(JSON.stringify(error, null, 2));
+      console.log(formatResult(error));
       process.exit(1);
     }
 
-    // Simular processamento
-    // TODO: Integrar com EmailProcessorService quando implementado
-    const result = processEmail(content, filePath);
-    
+    // Mostrar progresso apenas se não for modo JSON-only
+    if (!jsonOnlyFlag) {
+      console.log(`Processando arquivo: ${filePath}`);
+      console.log('=== Resultado ===');
+    }
+
+    // Processar email
+    const emailResult = processEmail(content, filePath);
     const processingTime = Date.now() - startTime;
-    
-    const output = {
+
+    const result = {
       success: true,
-      email: result,
-      processingTime: `${processingTime}ms`,
+      email: emailResult,
+      processingTime: processingTime, // Número, não string
       file: filePath
     };
 
-    console.log(JSON.stringify(output, null, 2));
+    console.log(formatResult(result));
     process.exit(0);
 
   } catch (error) {
@@ -69,7 +92,7 @@ function main() {
       details: error.message,
       path: filePath
     };
-    console.error(JSON.stringify(errorOutput, null, 2));
+    console.log(formatResult(errorOutput));
     process.exit(1);
   }
 }
@@ -92,7 +115,7 @@ function processEmail(content, filePath) {
       bodyStartIndex = i + 1;
       break;
     }
-    
+
     const colonIndex = line.indexOf(':');
     if (colonIndex > 0) {
       const key = line.substring(0, colonIndex).trim();
@@ -106,22 +129,22 @@ function processEmail(content, filePath) {
   // Detectar attachments
   const attachments = [];
   const contentType = headers['Content-Type'] || '';
-  
+
   if (contentType.includes('multipart')) {
     // Extrair boundary
     const boundaryMatch = contentType.match(/boundary="?([^";\s]+)"?/);
     if (boundaryMatch) {
       const boundary = boundaryMatch[1];
       const parts = content.split(`--${boundary}`);
-      
+
       for (const part of parts) {
         if (part.includes('Content-Type: application/pdf')) {
           // Validar PDF
           const hasPdfSignature = part.includes('%PDF-');
-          
+
           const filenameMatch = part.match(/filename="?([^";\n]+)"?/);
           const filename = filenameMatch ? filenameMatch[1] : 'unknown.pdf';
-          
+
           attachments.push({
             filename: filename,
             contentType: 'application/pdf',
@@ -135,9 +158,10 @@ function processEmail(content, filePath) {
 
   return {
     from: headers['From'] || 'unknown',
-    to: headers['To'] || 'unknown',
+    to: headers['To'] || 'unknown', 
     subject: headers['Subject'] || 'No subject',
     contentType: contentType || 'text/plain',
+    body: body, // Campo obrigatório adicionado
     bodyPreview: body.substring(0, 100),
     attachmentCount: attachments.length,
     attachments: attachments,
@@ -145,9 +169,18 @@ function processEmail(content, filePath) {
   };
 }
 
+/**
+ * Função formatResult para garantir JSON formatado consistente
+ * @param {Object} result - Resultado a ser formatado
+ * @returns {string} JSON formatado com 2 espaços
+ */
+function formatResult(result) {
+  return JSON.stringify(result, null, 2);
+}
+
 // Executar
 if (require.main === module) {
   main();
 }
 
-module.exports = { processEmail };
+module.exports = { processEmail, formatResult };

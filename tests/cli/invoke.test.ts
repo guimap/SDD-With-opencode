@@ -7,6 +7,15 @@ describe('CLI invoke.js - Testar com diferentes caminhos de arquivo', () => {
   const examplesDir = path.join(__dirname, '../../examples');
   const testDataDir = path.join(__dirname, '../test-data');
 
+  // Helper to extract JSON from mixed output (like unit tests do)
+  const extractJsonFromOutput = (output: string): any => {
+    const jsonMatch = output.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      return JSON.parse(jsonMatch[0]);
+    }
+    throw new Error('No JSON found in output: ' + output);
+  };
+
   beforeAll(() => {
     // Garantir que o diretório de test-data existe
     if (!fs.existsSync(testDataDir)) {
@@ -90,7 +99,7 @@ Relative path test.`;
         stdio: 'pipe'
       });
       
-      const output = JSON.parse(result);
+      const output = extractJsonFromOutput(result);
       expect(output).toHaveProperty('success');
       
       // Limpar
@@ -107,7 +116,7 @@ Relative path test.`;
         stdio: 'pipe'
       });
       
-      const output = JSON.parse(result);
+      const output = extractJsonFromOutput(result);
       expect(output).toHaveProperty('success');
     });
   });
@@ -133,7 +142,7 @@ Test with spaces.`;
         stdio: 'pipe'
       });
       
-      const output = JSON.parse(result);
+      const output = extractJsonFromOutput(result);
       expect(output).toHaveProperty('success');
       
       // Limpar
@@ -152,7 +161,7 @@ Test with spaces.`;
           stdio: 'pipe'
         });
         
-        const output = JSON.parse(result);
+        const output = extractJsonFromOutput(result);
         // Deve retornar erro estruturado ou success false
         expect(output).toHaveProperty('success');
       } catch (error: any) {
@@ -176,7 +185,7 @@ Test with spaces.`;
         stdio: 'pipe'
       });
       
-      const output = JSON.parse(result);
+      const output = extractJsonFromOutput(result);
       expect(output).toHaveProperty('success');
     });
 
@@ -193,7 +202,7 @@ Test with spaces.`;
         stdio: 'pipe'
       });
       
-      const output = JSON.parse(result);
+      const output = extractJsonFromOutput(result);
       expect(output).toHaveProperty('success');
     });
 
@@ -211,7 +220,7 @@ Test with spaces.`;
           stdio: 'pipe'
         });
         
-        const output = JSON.parse(result);
+        const output = extractJsonFromOutput(result);
         expect(output).toHaveProperty('success');
         expect(output.success).toBe(false);
         expect(output).toHaveProperty('error');
@@ -247,8 +256,8 @@ Test with spaces.`;
         stdio: 'pipe'
       });
       
-      // Deve ser JSON válido
-      const output = JSON.parse(result);
+      // Deve ser JSON válido (extraível do output misto)
+      const output = extractJsonFromOutput(result);
       
       // Deve ter campos esperados
       expect(output).toHaveProperty('success');
@@ -282,7 +291,7 @@ Deep directory test.`;
         stdio: 'pipe'
       });
       
-      const output = JSON.parse(result);
+      const output = extractJsonFromOutput(result);
       expect(output).toHaveProperty('success');
       
       // Limpar
@@ -311,7 +320,7 @@ Special characters test.`;
         stdio: 'pipe'
       });
       
-      const output = JSON.parse(result);
+      const output = extractJsonFromOutput(result);
       expect(output).toHaveProperty('success');
       
       // Limpar

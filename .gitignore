@@ -4,7 +4,6 @@ worktree/
 worktree/**/*
 .board/
 .board/tasks
-.board/tasks
 node_modules/
 dist/
 *.log
@@ -13,3 +12,15 @@ dist/
 terraform.tfstate
 terraform.tfstate.backup
 .terraform.lock.hcl
+.board/*/
+!.board/.gitkeep
+
+# Environment files
+.env
+.env.local
+.env.production
+.env.staging
+
+# Terraform
+*.tfstate
+*.tfstate.backup

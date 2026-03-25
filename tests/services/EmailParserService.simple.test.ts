@@ -110,38 +110,27 @@ describe('EmailParserService - Simple Email (Task 10.1)', () => {
   });
 
   describe('Tratamento de exceções', () => {
-    it('deve processar conteúdo vazio sem lançar exceção (comportamento atual)', () => {
-      // Nota: A spec indica que deveria lançar exceção para conteúdo malformado,
-      // mas a implementação atual não valida isso para simplificar o MVP
+    it('deve lançar exceção para conteúdo vazio (comportamento correto conforme spec)', () => {
+      // A spec define que devemos lançar exceção para conteúdo malformado
       const malformedContent = '';
 
-      // Comportamento atual: não lança exceção, retorna objeto com campos vazios
+      // Comportamento correto: lança exceção conforme spec
       expect(() => {
         EmailParserService.parse(malformedContent);
-      }).not.toThrow();
-      
-      const result = EmailParserService.parse(malformedContent);
-      expect(result).toBeDefined();
-      expect(result.headers.from).toBe('');
-      expect(result.headers.to).toBe('');
-      expect(result.headers.subject).toBe('');
+      }).toThrow(/Erro XPTO ocorrido, DEVEMOS lidar com exceção/);
     });
 
-    it('deve processar conteúdo sem headers sem crash', () => {
+    it('deve lançar exceção para conteúdo sem headers', () => {
       const contentWithoutHeaders = 'Just body text without headers';
 
       expect(() => {
         EmailParserService.parse(contentWithoutHeaders);
-      }).not.toThrow();
-      
-      const result = EmailParserService.parse(contentWithoutHeaders);
-      expect(result).toBeDefined();
-      expect(result.body).toBeDefined();
+      }).toThrow(/Erro XPTO ocorrido, DEVEMOS lidar com exceção/);
     });
   });
 
   describe('Cenários de edge cases', () => {
-    it('deve lidar com headers vazios', () => {
+    it('deve lidar com headers vazios mas válidos', () => {
       const minimalEmail = `From: 
 To: 
 Subject: 
