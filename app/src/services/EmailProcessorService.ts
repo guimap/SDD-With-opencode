@@ -1,6 +1,8 @@
 import { Email } from '../models/Email';
 import { EmailParserService } from './EmailParserService';
 import { PdfValidatorService } from './PdfValidatorService';
+import { AttachmentSavePipeline, AttachmentSaveResult } from './AttachmentSavePipeline';
+import { AttachmentStorageFactory } from './AttachmentStorageFactory';
 
 /**
  * Resultado do processamento de email
@@ -10,6 +12,8 @@ export interface EmailProcessingResult {
   success: boolean;
   /** Email processado (quando success=true) */
   email?: Email;
+  /** Resultados do salvamento de attachments (quando aplicável) */
+  attachmentSaveResults?: AttachmentSaveResult[];
   /** Mensagem de erro (quando success=false) */
   error?: string;
   /** Detalhes adicionais do erro (quando success=false) */
@@ -21,10 +25,11 @@ export interface EmailProcessingResult {
 /**
  * Serviço de alto nível para processar emails MIME
  * 
- * Orquestra EmailParserService e PdfValidatorService para:
+ * Orquestra o pipeline completo:
  * - Validar tamanho e encoding do arquivo
- * - Parsear email MIME
+ * - Parsear email MIME  
  * - Validar attachments PDF
+ * - Salvar attachments válidos usando estratégia configurada
  * - Retornar resultado estruturado
  */
 export class EmailProcessorService {
@@ -38,19 +43,26 @@ export class EmailProcessorService {
     const startTime = Date.now();
 
     try {
+      // 0. Validar configuração de storage no início (conforme spec)
+      AttachmentStorageFactory.validateStorageConfiguration();
+
       // 1. Parsear email com validações (tamanho, encoding)
       const email = EmailParserService.parseWithValidation(mimeContent);
 
       // 2. Validar PDFs encontrados
       await this.validatePdfAttachments(email);
 
-      // 3. Calcular tempo de processamento
+      // 3. Salvar attachments válidos usando pipeline configurado
+      const attachmentSaveResults = await this.saveValidAttachments(email);
+
+      // 4. Calcular tempo de processamento
       const processingTime = Date.now() - startTime;
 
-      // 4. Retornar resultado de sucesso
+      // 5. Retornar resultado de sucesso
       return {
         success: true,
         email,
+        attachmentSaveResults,
         processingTime
       };
     } catch (error) {
@@ -71,6 +83,23 @@ export class EmailProcessorService {
     }
   }
 
+  /**
+   * Salva attachments válidos usando o pipeline de salvamento
+   * 
+   * @param email - Email com attachments validados
+   * @returns Array com resultados do salvamento
+   */
+  private static async saveValidAttachments(email: Email): Promise<AttachmentSaveResult[]> {
+    // Cria estratégia de storage configurada
+    const storageStrategy = AttachmentStorageFactory.createStrategy();
+    
+    // Cria pipeline de salvamento
+    const savePipeline = new AttachmentSavePipeline(storageStrategy);
+    
+    // Executa pipeline (lança exceção se falhar)
+    return await savePipeline.execute(email.attachments);
+  }
+  
   /**
    * Valida attachments PDF usando PdfValidatorService
    * 
