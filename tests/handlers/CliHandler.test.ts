@@ -6,8 +6,18 @@ import { EmailParserService } from '../../app/src/services/EmailParserService';
 jest.mock('fs');
 
 describe('CliHandler - Tratamento de Erros', () => {
+  const originalEnv = process.env;
+  
   beforeEach(() => {
     jest.clearAllMocks();
+    
+    // Setup env vars necessárias para validação de configuração
+    process.env = { ...originalEnv };
+    process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
+  });
+  
+  afterAll(() => {
+    process.env = originalEnv;
   });
 
   describe('processFile', () => {
