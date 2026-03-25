@@ -765,15 +765,466 @@ dd if=/dev/zero of=large-email.mime bs=1M count=11
 
 ## 🔧 Build e Deploy
 
-> **Nota**: Instruções completas de build e deploy serão adicionadas na Task 9.4
+Esta seção fornece instruções completas para compilar o projeto localmente e fazer deploy na AWS como Lambda function.
+
+### Pré-requisitos
+
+#### Para Build Local
+- Node.js 20.x ou superior
+- npm 10.x ou superior
+- TypeScript 5.3+
+
+#### Para Deploy AWS
+- AWS CLI v2 instalado e configurado
+- Terraform 1.5+ instalado
+- Credenciais AWS configuradas (`~/.aws/credentials`)
+- Permissões IAM necessárias:
+  - `lambda:CreateFunction`
+  - `lambda:UpdateFunctionCode`
+  - `iam:CreateRole`
+  - `iam:AttachRolePolicy`
+  - `logs:CreateLogGroup`
 
 ### Build Local
+
+#### 1. Instalar Dependências
+
+```bash
+npm install
+```
+
+Este comando instala todas as dependências listadas no `package.json`:
+- TypeScript compiler
+- Jest para testes
+- Tipos TypeScript para Node.js
+
+#### 2. Compilar o Projeto
+
 ```bash
 npm run build
 ```
 
-### Deploy AWS
-Infraestrutura Terraform será configurada no diretório `infra/`.
+**O que acontece:**
+- TypeScript Compiler (`tsc`) lê a configuração de `tsconfig.json`
+- Compila todos os arquivos `.ts` de `app/src/` para `.js`
+- Gera arquivos JavaScript no diretório `dist/`
+- Gera source maps para debugging (`.js.map`)
+- Verifica tipos e reporta erros de compilação
+
+**Estrutura gerada:**
+```
+dist/
+├── handlers/
+│   ├── lambda.js
+│   └── lambda.js.map
+├── services/
+│   ├── EmailParserService.js
+│   ├── PdfValidatorService.js
+│   └── ...
+├── utils/
+├── models/
+└── interfaces/
+```
+
+#### 3. Verificar Build
+
+Após a compilação, você pode verificar se o build foi bem-sucedido:
+
+```bash
+# Verificar se o diretório dist foi criado
+ls -la dist/
+
+# Testar se o código compilado funciona
+npm run invoke:example
+```
+
+**Saída esperada:**
+```
+✓ Código TypeScript compilado com sucesso
+✓ Arquivos JavaScript gerados em dist/
+✓ Source maps criados para debugging
+```
+
+### Preparar Pacote para Deploy
+
+#### 1. Criar Pacote Lambda
+
+Para fazer deploy na AWS, você precisa criar um arquivo ZIP com o código e dependências:
+
+```bash
+# Criar diretório temporário para o pacote
+mkdir -p lambda-package
+
+# Copiar arquivos compilados
+cp -r dist/* lambda-package/
+
+# Copiar package.json (apenas se houver dependências de runtime)
+cp package.json lambda-package/
+
+# Se houver dependências de produção, instale-as
+cd lambda-package
+npm install --production
+cd ..
+
+# Criar arquivo ZIP
+cd lambda-package
+zip -r ../lambda-deployment.zip .
+cd ..
+
+# Limpar diretório temporário
+rm -rf lambda-package
+```
+
+**Resultado:** Arquivo `lambda-deployment.zip` pronto para deploy.
+
+**Tamanho esperado:** ~50KB (sem dependências externas)
+
+#### 2. Validar Pacote
+
+Antes de fazer deploy, valide o conteúdo do pacote:
+
+```bash
+# Listar conteúdo do ZIP
+unzip -l lambda-deployment.zip
+
+# Verificar tamanho
+ls -lh lambda-deployment.zip
+```
+
+**Conteúdo esperado:**
+```
+Archive:  lambda-deployment.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     1234  2024-03-25 10:00   handlers/lambda.js
+      567  2024-03-25 10:00   services/EmailParserService.js
+      890  2024-03-25 10:00   services/PdfValidatorService.js
+      ...
+```
+
+### Deploy na AWS
+
+#### Opção 1: Deploy Manual via AWS CLI
+
+##### 1. Criar IAM Role para Lambda
+
+```bash
+# Criar trust policy
+cat > trust-policy.json << EOF
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "lambda.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+EOF
+
+# Criar role
+aws iam create-role \
+  --role-name lambda-processador-emails-role \
+  --assume-role-policy-document file://trust-policy.json
+
+# Anexar política para CloudWatch Logs
+aws iam attach-role-policy \
+  --role-name lambda-processador-emails-role \
+  --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+```
+
+##### 2. Criar Lambda Function
+
+```bash
+# Obter ARN da role (ajuste para sua conta)
+ROLE_ARN=$(aws iam get-role --role-name lambda-processador-emails-role --query 'Role.Arn' --output text)
+
+# Criar função Lambda
+aws lambda create-function \
+  --function-name processador-emails \
+  --runtime nodejs20.x \
+  --role $ROLE_ARN \
+  --handler handlers/lambda.handler \
+  --zip-file fileb://lambda-deployment.zip \
+  --timeout 30 \
+  --memory-size 256 \
+  --description "Lambda para processamento de emails MIME"
+```
+
+##### 3. Atualizar Código da Lambda (deploys futuros)
+
+```bash
+# Recompilar e reempacotar
+npm run build
+# ... (repetir passos de empacotamento)
+
+# Atualizar código na AWS
+aws lambda update-function-code \
+  --function-name processador-emails \
+  --zip-file fileb://lambda-deployment.zip
+```
+
+##### 4. Testar Lambda na AWS
+
+```bash
+# Criar payload de teste
+cat > test-event.json << EOF
+{
+  "mimeContent": "From: test@example.com\nTo: recipient@example.com\nSubject: Test\n\nBody content"
+}
+EOF
+
+# Invocar Lambda
+aws lambda invoke \
+  --function-name processador-emails \
+  --payload file://test-event.json \
+  --cli-binary-format raw-in-base64-out \
+  output.json
+
+# Ver resultado
+cat output.json
+```
+
+#### Opção 2: Deploy com Terraform (Futuro)
+
+> **Nota:** A infraestrutura Terraform está planejada para Task 8. Abaixo está um exemplo de como será:
+
+**Estrutura esperada:**
+```
+infra/
+├── main.tf          # Configuração principal da Lambda
+├── variables.tf     # Variáveis configuráveis
+├── outputs.tf       # Outputs (ARN, nome, etc.)
+└── terraform.tfvars # Valores das variáveis
+```
+
+**Exemplo de uso (futuro):**
+```bash
+cd infra/
+
+# Inicializar Terraform
+terraform init
+
+# Ver o plano de execução
+terraform plan
+
+# Aplicar infraestrutura
+terraform apply
+
+# Ver outputs (ARN da Lambda, etc.)
+terraform output
+```
+
+**Configuração exemplo (main.tf):**
+```hcl
+# TODO: Será implementado na Task 8.1
+resource "aws_lambda_function" "processador_emails" {
+  filename         = "../lambda-deployment.zip"
+  function_name    = var.lambda_name
+  role            = aws_iam_role.lambda_role.arn
+  handler         = "handlers/lambda.handler"
+  runtime         = "nodejs20.x"
+  timeout         = 30
+  memory_size     = 256
+  
+  environment {
+    variables = {
+      NODE_ENV = "production"
+    }
+  }
+}
+```
+
+### Deploy em Ambiente de Produção
+
+#### Checklist de Deploy
+
+Antes de fazer deploy em produção, verifique:
+
+- [ ] ✅ Todos os testes passando (`npm test`)
+- [ ] ✅ Coverage de testes adequado (>90%)
+- [ ] ✅ Build sem erros (`npm run build`)
+- [ ] ✅ Pacote Lambda criado e validado
+- [ ] ✅ Variáveis de ambiente configuradas (se aplicável)
+- [ ] ✅ IAM role com permissões mínimas necessárias
+- [ ] ✅ CloudWatch Logs habilitado para monitoramento
+- [ ] ✅ Timeout configurado adequadamente (30s recomendado)
+- [ ] ✅ Memória adequada alocada (256MB mínimo)
+
+#### Configurações Recomendadas
+
+**Timeout:**
+- Desenvolvimento: 30 segundos
+- Produção: 60 segundos (para emails maiores)
+
+**Memória:**
+- Desenvolvimento: 256 MB
+- Produção: 512 MB (recomendado para processamento de PDFs)
+
+**Variáveis de Ambiente:**
+```bash
+# Configurar variáveis na Lambda (se necessário)
+aws lambda update-function-configuration \
+  --function-name processador-emails \
+  --environment Variables="{
+    NODE_ENV=production,
+    MAX_FILE_SIZE=10485760,
+    LOG_LEVEL=info
+  }"
+```
+
+### Monitoramento e Logs
+
+#### Acessar Logs no CloudWatch
+
+```bash
+# Listar log groups
+aws logs describe-log-groups --log-group-name-prefix /aws/lambda/processador-emails
+
+# Ver logs recentes
+aws logs tail /aws/lambda/processador-emails --follow
+```
+
+#### Via Console AWS
+
+1. Acesse AWS Console → Lambda
+2. Selecione função `processador-emails`
+3. Clique na aba "Monitor"
+4. Clique em "View logs in CloudWatch"
+
+#### Métricas Importantes
+
+- **Invocations**: Número de execuções
+- **Duration**: Tempo médio de execução
+- **Errors**: Taxa de erros
+- **Throttles**: Invocações limitadas
+
+### Troubleshooting
+
+#### Erro: "Cannot find module 'handlers/lambda'"
+
+**Causa:** Pacote Lambda não contém arquivos compilados.
+
+**Solução:**
+```bash
+npm run build
+# Reempacotar com arquivos do dist/
+```
+
+#### Erro: "Task timed out after 30.00 seconds"
+
+**Causa:** Processamento demorado ou arquivo muito grande.
+
+**Solução:**
+```bash
+# Aumentar timeout
+aws lambda update-function-configuration \
+  --function-name processador-emails \
+  --timeout 60
+```
+
+#### Erro: "Runtime exited with error: signal: killed"
+
+**Causa:** Memória insuficiente.
+
+**Solução:**
+```bash
+# Aumentar memória
+aws lambda update-function-configuration \
+  --function-name processador-emails \
+  --memory-size 512
+```
+
+### Rollback
+
+Se o deploy apresentar problemas:
+
+#### Rollback Manual
+
+```bash
+# Listar versões da função
+aws lambda list-versions-by-function --function-name processador-emails
+
+# Publicar versão anterior como $LATEST
+aws lambda update-function-code \
+  --function-name processador-emails \
+  --s3-bucket <bucket-backup> \
+  --s3-key <versao-anterior>.zip
+```
+
+#### Rollback com Terraform
+
+```bash
+cd infra/
+terraform apply -var="lambda_version=v1.0.0"
+```
+
+### Automação de Deploy (CI/CD)
+
+#### Exemplo de workflow (futuro)
+
+```yaml
+# .github/workflows/deploy.yml
+name: Deploy Lambda
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Run tests
+        run: npm test
+      
+      - name: Build
+        run: npm run build
+      
+      - name: Package Lambda
+        run: |
+          mkdir lambda-package
+          cp -r dist/* lambda-package/
+          cd lambda-package && zip -r ../lambda-deployment.zip .
+      
+      - name: Deploy to AWS
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          aws lambda update-function-code \
+            --function-name processador-emails \
+            --zip-file fileb://lambda-deployment.zip
+```
+
+### Comandos Úteis de Deploy
+
+```bash
+# Verificar status da função
+aws lambda get-function --function-name processador-emails
+
+# Listar configuração
+aws lambda get-function-configuration --function-name processador-emails
+
+# Ver últimas invocações
+aws lambda get-function-event-invoke-config --function-name processador-emails
+
+# Deletar função (cuidado!)
+aws lambda delete-function --function-name processador-emails
+```
 
 ## 🏛️ Padrão de Arquitetura
 
