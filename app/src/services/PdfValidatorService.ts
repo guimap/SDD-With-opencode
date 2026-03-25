@@ -13,54 +13,59 @@ export class PdfValidatorService {
    * @returns Detalhes da validação e atualiza o attachment
    */
   validate(attachment: Attachment): PdfValidationDetails {
-    const details: PdfValidationDetails = {
-      hasPdfSignature: false,
-      mimeTypeValidated: false,
-      contentValidated: false,
-      messages: []
-    };
+    try {
+      const details: PdfValidationDetails = {
+        hasPdfSignature: false,
+        mimeTypeValidated: false,
+        contentValidated: false,
+        messages: []
+      };
 
-    // Validação básica da assinatura PDF
-    details.hasPdfSignature = this.validatePdfSignature(attachment.content);
-    
-    if (details.hasPdfSignature) {
-      details.messages.push('Assinatura PDF (%PDF-) encontrada');
-    } else {
-      details.messages.push('Assinatura PDF (%PDF-) não encontrada');
+      // Validação básica da assinatura PDF
+      details.hasPdfSignature = this.validatePdfSignature(attachment.content);
+      
+      if (details.hasPdfSignature) {
+        details.messages.push('Assinatura PDF (%PDF-) encontrada');
+      } else {
+        details.messages.push('Assinatura PDF (%PDF-) não encontrada');
+      }
+
+      // Validação básica de mime type
+      details.mimeTypeValidated = this.validateMimeType(attachment.mimeType);
+      if (details.mimeTypeValidated) {
+        details.messages.push(`MIME type válido: ${attachment.mimeType}`);
+      } else {
+        details.messages.push(`MIME type não reconhecido como PDF: ${attachment.mimeType}`);
+      }
+
+      // Validação de tamanho do arquivo
+      const sizeValid = this.validateFileSize(attachment.size);
+      if (sizeValid) {
+        details.messages.push(`Tamanho do arquivo válido: ${this.formatSize(attachment.size)}`);
+      } else {
+        details.messages.push(this.getSizeErrorMessage(attachment.size));
+      }
+
+      // TODO: Implementar validação de conteúdo PDF
+      details.contentValidated = false;
+      details.messages.push('TODO: Implementar validação de conteúdo PDF');
+
+      // Determina se o PDF é válido com base nas validações disponíveis
+      const isValidPdf = details.hasPdfSignature && details.mimeTypeValidated && sizeValid;
+      attachment.isValidPdf = isValidPdf;
+      attachment.validationDetails = details;
+
+      if (isValidPdf) {
+        details.messages.push('PDF considerado válido com base nas validações disponíveis');
+      } else {
+        details.messages.push('PDF não considerado válido com base nas validações disponíveis');
+      }
+
+      return details;
+    } catch (error) {
+      // Em caso de erro, lança exceção com mensagem padrão conforme spec
+      throw new Error(`Erro XPTO ocorrido, DEVEMOS lidar com exceção: ${error instanceof Error ? error.message : String(error)}`);
     }
-
-    // Validação básica de mime type
-    details.mimeTypeValidated = this.validateMimeType(attachment.mimeType);
-    if (details.mimeTypeValidated) {
-      details.messages.push(`MIME type válido: ${attachment.mimeType}`);
-    } else {
-      details.messages.push(`MIME type não reconhecido como PDF: ${attachment.mimeType}`);
-    }
-
-    // Validação de tamanho do arquivo
-    const sizeValid = this.validateFileSize(attachment.size);
-    if (sizeValid) {
-      details.messages.push(`Tamanho do arquivo válido: ${this.formatSize(attachment.size)}`);
-    } else {
-      details.messages.push(this.getSizeErrorMessage(attachment.size));
-    }
-
-    // TODO: Implementar validação de conteúdo PDF
-    details.contentValidated = false;
-    details.messages.push('TODO: Implementar validação de conteúdo PDF');
-
-    // Determina se o PDF é válido com base nas validações disponíveis
-    const isValidPdf = details.hasPdfSignature && details.mimeTypeValidated && sizeValid;
-    attachment.isValidPdf = isValidPdf;
-    attachment.validationDetails = details;
-
-    if (isValidPdf) {
-      details.messages.push('PDF considerado válido com base nas validações disponíveis');
-    } else {
-      details.messages.push('PDF não considerado válido com base nas validações disponíveis');
-    }
-
-    return details;
   }
 
   /**

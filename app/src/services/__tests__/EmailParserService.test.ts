@@ -91,6 +91,90 @@ ZW5kb2JqCg==
     });
   });
 
+  describe('exception handling with standard message', () => {
+    it('should throw standard error message when parsing fails', () => {
+      // Simula erro forçando uma exceção ao mockar um dos utilitários
+      const originalExtractBody = require('../../utils/mime-body-extractor').MimeBodyExtractor.extractBody;
+      
+      // Força erro no extractBody
+      jest.spyOn(require('../../utils/mime-body-extractor').MimeBodyExtractor, 'extractBody')
+        .mockImplementation(() => {
+          throw new Error('Simulated parsing error');
+        });
+
+      const testEmail = `From: test@example.com
+To: recipient@example.com
+Subject: Test
+Content-Type: text/plain
+
+Body`;
+
+      try {
+        EmailParserService.parse(testEmail);
+        fail('Should have thrown an error');
+      } catch (error: any) {
+        expect(error.message).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
+        expect(error.message).toContain('Simulated parsing error');
+      }
+
+      // Restaura implementação original
+      require('../../utils/mime-body-extractor').MimeBodyExtractor.extractBody = originalExtractBody;
+    });
+
+    it('should include original error message in standard exception', () => {
+      // Simula erro nas utilities
+      const originalDetectParts = require('../../utils/multipart-detector').MultipartDetector.detectParts;
+      
+      jest.spyOn(require('../../utils/multipart-detector').MultipartDetector, 'detectParts')
+        .mockImplementation(() => {
+          throw new Error('Multipart detection failed');
+        });
+
+      const testEmail = `From: test@example.com
+To: recipient@example.com
+Subject: Test
+
+Body`;
+
+      try {
+        EmailParserService.parse(testEmail);
+        fail('Should have thrown an error');
+      } catch (error: any) {
+        expect(error.message).toMatch(/Erro XPTO ocorrido, DEVEMOS lidar com exceção.*Multipart detection failed/);
+      }
+
+      // Restaura implementação original
+      require('../../utils/multipart-detector').MultipartDetector.detectParts = originalDetectParts;
+    });
+
+    it('should handle non-Error exceptions with standard message', () => {
+      // Simula exceção que não é instância de Error
+      const originalParseHeaders = require('../../utils/mime-header-parser').MimeHeaderParser.extractEmailHeaders;
+      
+      jest.spyOn(require('../../utils/mime-header-parser').MimeHeaderParser, 'extractEmailHeaders')
+        .mockImplementation(() => {
+          throw 'String exception'; // eslint-disable-line no-throw-literal
+        });
+
+      const testEmail = `From: test@example.com
+To: recipient@example.com
+Subject: Test
+
+Body`;
+
+      try {
+        EmailParserService.parse(testEmail);
+        fail('Should have thrown an error');
+      } catch (error: any) {
+        expect(error.message).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
+        expect(error.message).toContain('String exception');
+      }
+
+      // Restaura implementação original
+      require('../../utils/mime-header-parser').MimeHeaderParser.extractEmailHeaders = originalParseHeaders;
+    });
+  });
+
   describe('parseWithValidation', () => {
     it('should validate size limit of 10MB', () => {
       // Cria conteúdo grande (11MB)
