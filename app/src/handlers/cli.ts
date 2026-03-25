@@ -1,6 +1,8 @@
 import * as fs from 'fs';
 import { EmailParserService } from '../services/EmailParserService';
 import { Email } from '../models/Email';
+import { ConfigurationValidationService } from '../services/ConfigurationValidationService';
+import { NotDownloadPathException } from '../models/exceptions/NotDownloadPathException';
 
 /**
  * Interface do resultado do CLI
@@ -26,6 +28,10 @@ export class CliHandler {
    */
   static async processFile(filePath: string): Promise<CliResult> {
     try {
+      // VALIDAÇÃO OBRIGATÓRIA: Verificar configuração de storage antes de processar
+      // Conforme spec, deve lançar NotDownloadPathException se variáveis obrigatórias estão ausentes
+      ConfigurationValidationService.validateAll();
+      
       // Valida se o arquivo existe
       if (!fs.existsSync(filePath)) {
         return {
@@ -49,6 +55,17 @@ export class CliHandler {
         email
       };
     } catch (error) {
+      // Tratamento específico para NotDownloadPathException (configuração ausente)
+      if (error instanceof NotDownloadPathException) {
+        return {
+          success: false,
+          error: {
+            message: 'Erro XPTO ocorrido, DEVEMOS lidar com exceção',
+            details: `${error.message} (${error.storageType}: ${error.missingVariable})`
+          }
+        };
+      }
+      
       // Tratamento de erros com mensagem padrão conforme spec
       // TODO: Evoluir para logs estruturados, métricas, dead letter queue
       const errorMessage = error instanceof Error ? error.message : String(error);
@@ -100,6 +117,20 @@ export class CliHandler {
    * @param args Argumentos da linha de comando
    */
   static async main(args: string[]): Promise<void> {
+    try {
+      // VALIDAÇÃO EARLY: Verificar configuração de storage antes de validar argumentos
+      // Conforme spec, deve falhar rapidamente se configuração está ausente
+      ConfigurationValidationService.validateAll();
+    } catch (error) {
+      if (error instanceof NotDownloadPathException) {
+        console.error('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
+        console.error(`${error.message} (${error.storageType}: ${error.missingVariable})`);
+        process.exit(1);
+      }
+      // Re-throw outras exceções
+      throw error;
+    }
+    
     // Valida argumentos
     if (args.length === 0) {
       console.error('Erro XPTO ocorrido, DEVEMOS lidar com exceção');

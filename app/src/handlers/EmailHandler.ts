@@ -1,4 +1,6 @@
 import { EmailProcessorService, EmailProcessingResult } from '../services/EmailProcessorService';
+import { ConfigurationValidationService } from '../services/ConfigurationValidationService';
+import { NotDownloadPathException } from '../models/exceptions/NotDownloadPathException';
 
 /**
  * Interface para evento Lambda ou entrada CLI
@@ -38,6 +40,10 @@ export class EmailHandler {
    */
   static async handle(input: HandlerInput): Promise<HandlerResponse> {
     try {
+      // VALIDAÇÃO OBRIGATÓRIA: Verificar configuração de storage antes de processar
+      // Conforme spec, deve lançar NotDownloadPathException se variáveis obrigatórias estão ausentes
+      ConfigurationValidationService.validateAll();
+      
       let result: EmailProcessingResult;
 
       // Se recebeu filePath, processa arquivo
@@ -66,6 +72,22 @@ export class EmailHandler {
         body: JSON.stringify(result, null, 2)
       };
     } catch (error) {
+      // Tratamento específico para NotDownloadPathException (configuração ausente)
+      if (error instanceof NotDownloadPathException) {
+        return {
+          statusCode: 400,
+          body: JSON.stringify({
+            success: false,
+            error: `Erro XPTO ocorrido, DEVEMOS lidar com exceção: ${error.message}`,
+            details: {
+              type: 'NotDownloadPathException',
+              storageType: error.storageType,
+              missingVariable: error.missingVariable
+            }
+          }, null, 2)
+        };
+      }
+      
       // Tratamento de exceções inesperadas
       const errorMessage = error instanceof Error ? error.message : String(error);
       const errorStack = error instanceof Error ? error.stack : undefined;
@@ -90,6 +112,25 @@ export class EmailHandler {
    * @returns Resultado do processamento
    */
   static async process(input: HandlerInput): Promise<EmailProcessingResult> {
+    // VALIDAÇÃO OBRIGATÓRIA: Verificar configuração de storage antes de processar
+    // Conforme spec, deve lançar NotDownloadPathException se variáveis obrigatórias estão ausentes
+    try {
+      ConfigurationValidationService.validateAll();
+    } catch (error) {
+      if (error instanceof NotDownloadPathException) {
+        return {
+          success: false,
+          error: `Erro XPTO ocorrido, DEVEMOS lidar com exceção: ${error.message}`,
+          details: JSON.stringify({
+            type: 'NotDownloadPathException',
+            storageType: error.storageType,
+            missingVariable: error.missingVariable
+          })
+        };
+      }
+      throw error; // Re-throw outras exceções não tratadas
+    }
+    
     if (input.filePath) {
       return await EmailProcessorService.processEmailFromFile(input.filePath);
     } else if (input.mimeContent) {

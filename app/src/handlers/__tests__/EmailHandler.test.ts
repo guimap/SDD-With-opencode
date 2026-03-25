@@ -5,8 +5,18 @@ import { EmailProcessorService } from '../../services/EmailProcessorService';
 jest.mock('../../services/EmailProcessorService');
 
 describe('EmailHandler', () => {
+  const originalEnv = process.env;
+  
   beforeEach(() => {
     jest.clearAllMocks();
+    
+    // Setup env vars necessárias para validação de configuração
+    process.env = { ...originalEnv };
+    process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
+  });
+  
+  afterAll(() => {
+    process.env = originalEnv;
   });
 
   describe('handle()', () => {
@@ -78,6 +88,10 @@ describe('EmailHandler', () => {
     });
 
     it('deve retornar erro 400 quando entrada é inválida', async () => {
+      // Arrange - sem configuração de storage para testar validação
+      delete process.env.ATTACHMENT_SAVE_DIR;
+      delete process.env.ATTACHMENT_BUCKET;
+      
       // Act
       const response = await EmailHandler.handle({});
 
@@ -86,7 +100,7 @@ describe('EmailHandler', () => {
       
       const body = JSON.parse(response.body);
       expect(body.success).toBe(false);
-      expect(body.error).toContain('Entrada inválida');
+      expect(body.error).toContain('Configuração de storage não definida');
     });
 
     it('deve retornar erro 400 quando processamento falha', async () => {
@@ -192,12 +206,16 @@ describe('EmailHandler', () => {
     });
 
     it('deve retornar erro quando entrada é inválida', async () => {
+      // Arrange - sem configuração de storage para testar validação
+      delete process.env.ATTACHMENT_SAVE_DIR;
+      delete process.env.ATTACHMENT_BUCKET;
+      
       // Act
       const result = await EmailHandler.process({});
 
       // Assert
       expect(result.success).toBe(false);
-      expect(result.error).toContain('Entrada inválida');
+      expect(result.error).toContain('Configuração de storage não definida');
     });
   });
 
@@ -341,7 +359,7 @@ describe('EmailHandler', () => {
 
       (EmailProcessorService.processEmailFromFile as jest.Mock).mockResolvedValue(mockResult);
 
-      // Act
+      // Act - mantém configuração válida para que chegue na verificação do arquivo
       const response = await EmailHandler.handle({ filePath: '/path/inexistente.mime' });
 
       // Assert

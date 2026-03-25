@@ -11,6 +11,18 @@
 import { EmailHandler } from '../../app/src/handlers/EmailHandler';
 
 describe('Output JSON Formatado', () => {
+  const originalEnv = process.env;
+  
+  beforeEach(() => {
+    // Setup env vars necessárias para validação de configuração
+    process.env = { ...originalEnv };
+    process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
+  });
+  
+  afterAll(() => {
+    process.env = originalEnv;
+  });
+
   describe('Formatação JSON', () => {
     it('deve retornar JSON com indentação de 2 espaços', async () => {
       // Arrange
