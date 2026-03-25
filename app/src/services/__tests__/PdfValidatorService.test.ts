@@ -3,9 +3,66 @@ import { Attachment } from '../../models/Attachment';
 
 describe('PdfValidatorService', () => {
   let service: PdfValidatorService;
+  const originalEnv = process.env;
 
   beforeEach(() => {
+    // Reset environment variables before each test
+    jest.resetModules();
+    process.env = { ...originalEnv };
+    delete process.env.MAX_ATTACHMENT_SIZE_MB;
     service = new PdfValidatorService();
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  describe('constructor configuration', () => {
+    it('should use default 10MB when no config provided', () => {
+      const service = new PdfValidatorService();
+      const result = service.validateFileSize(10 * 1024 * 1024); // 10MB
+      expect(result).toBe(true);
+      
+      const overLimit = service.validateFileSize(11 * 1024 * 1024); // 11MB
+      expect(overLimit).toBe(false);
+    });
+
+    it('should use MAX_ATTACHMENT_SIZE_MB from environment', () => {
+      process.env.MAX_ATTACHMENT_SIZE_MB = '5';
+      const service = new PdfValidatorService();
+      
+      const valid = service.validateFileSize(5 * 1024 * 1024); // 5MB
+      expect(valid).toBe(true);
+      
+      const invalid = service.validateFileSize(6 * 1024 * 1024); // 6MB
+      expect(invalid).toBe(false);
+    });
+
+    it('should use constructor parameter over environment variable', () => {
+      process.env.MAX_ATTACHMENT_SIZE_MB = '5';
+      const service = new PdfValidatorService(15); // 15MB via parameter
+      
+      const valid = service.validateFileSize(15 * 1024 * 1024); // 15MB
+      expect(valid).toBe(true);
+      
+      const invalid = service.validateFileSize(16 * 1024 * 1024); // 16MB
+      expect(invalid).toBe(false);
+    });
+
+    it('should handle invalid environment variable gracefully', () => {
+      process.env.MAX_ATTACHMENT_SIZE_MB = 'invalid';
+      const service = new PdfValidatorService();
+      
+      // Should fall back to default 10MB
+      const result = service.validateFileSize(10 * 1024 * 1024);
+      expect(result).toBe(true);
+    });
+
+    it('should use custom size for error messages', () => {
+      const service = new PdfValidatorService(3); // 3MB
+      const message = service.getSizeErrorMessage(4 * 1024 * 1024); // 4MB
+      expect(message).toMatch(/excede o limite de 3\.\d+MB/);
+    });
   });
 
   describe('validate', () => {
@@ -139,13 +196,30 @@ describe('PdfValidatorService', () => {
       const result = service.validateFileSize(10 * 1024 * 1024); // 10MB
       expect(result).toBe(true);
     });
+
+    it('should respect custom size limit', () => {
+      const customService = new PdfValidatorService(5); // 5MB limit
+      
+      const valid = customService.validateFileSize(5 * 1024 * 1024); // 5MB
+      expect(valid).toBe(true);
+      
+      const invalid = customService.validateFileSize(6 * 1024 * 1024); // 6MB
+      expect(invalid).toBe(false);
+    });
   });
 
   describe('getSizeErrorMessage', () => {
-    it('should format size error message correctly', () => {
+    it('should format size error message correctly with default limit', () => {
       const message = service.getSizeErrorMessage(11 * 1024 * 1024);
       expect(message).toMatch(/11\.\d+MB/);
       expect(message).toMatch(/excede o limite de 10\.\d+MB/);
+    });
+
+    it('should format size error message with custom limit', () => {
+      const customService = new PdfValidatorService(7); // 7MB limit
+      const message = customService.getSizeErrorMessage(8 * 1024 * 1024);
+      expect(message).toMatch(/8\.\d+MB/);
+      expect(message).toMatch(/excede o limite de 7\.\d+MB/);
     });
   });
 

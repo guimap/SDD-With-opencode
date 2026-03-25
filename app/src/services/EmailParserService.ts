@@ -205,14 +205,24 @@ export class EmailParserService {
   }
 
   /**
-   * Valida se o email é muito grande (limite de 10MB conforme spec)
+   * Valida se o email é muito grande
    */
-  static validateSize(mimeContent: string, maxSizeMB: number = 10): void {
+  static validateSize(mimeContent: string, maxSizeMB?: number): void {
+    // Usa valor de parâmetro, ou MAX_ATTACHMENT_SIZE_MB da env, ou default 10MB
+    let sizeFromEnv = 10; // default
+    if (process.env.MAX_ATTACHMENT_SIZE_MB) {
+      const parsed = parseInt(process.env.MAX_ATTACHMENT_SIZE_MB, 10);
+      if (!isNaN(parsed) && parsed > 0) {
+        sizeFromEnv = parsed;
+      }
+    }
+    const sizeMB = maxSizeMB || sizeFromEnv;
+    
     const size = Buffer.byteLength(mimeContent, 'utf8');
-    const maxSizeBytes = maxSizeMB * 1024 * 1024;
+    const maxSizeBytes = sizeMB * 1024 * 1024;
     
     if (size > maxSizeBytes) {
-      throw new Error(`Arquivo MIME excede limite de ${maxSizeMB}MB. Tamanho: ${(size / (1024 * 1024)).toFixed(2)}MB`);
+      throw new Error(`Arquivo MIME excede limite de ${sizeMB}MB. Tamanho: ${(size / (1024 * 1024)).toFixed(2)}MB`);
     }
   }
 
@@ -232,7 +242,7 @@ export class EmailParserService {
    * Método completo de parse com validações
    */
   static parseWithValidation(mimeContent: string): Email {
-    // Valida tamanho (10MB limite)
+    // Valida tamanho (usando configuração)
     this.validateSize(mimeContent);
     
     // Valida encoding
