@@ -13,27 +13,43 @@
     "9.4"
   ],
   "parallelizable": false,
-  "status": "blocked",
-  "done": false,
+  "status": "done",
+  "done": true,
   "failed": false,
   "blockedReason": null,
-  "owner": null,
+  "owner": "executor",
   "taskFile": ".board/tasks/9-3-adicionar-secao-exemplos-com-output-esperado.json",
-  "worktreePath": null,
-  "branch": null,
-  "logPath": null,
-  "dispatchedAt": null,
-  "startedAt": null,
-  "lastHeartbeatAt": null,
-  "completedAt": null,
-  "commit": null,
-  "tests": [],
-  "notes": [],
-  "artifacts": [],
+  "worktreePath": "/workspaces/SDD-With-opencode/worktree/lambda-processador-emails-base/9-3-adicionar-secao-exemplos-com-output-esperado",
+  "branch": "feature/lambda-processador-emails-base__9-3-adicionar-secao-exemplos-com-output-esperado",
+  "logPath": "/workspaces/SDD-With-opencode/.logs/9-3-adicionar-secao-exemplos-com-output-esperado.log",
+  "dispatchedAt": "2026-03-25T10:29:26.734Z",
+  "startedAt": "2026-03-25T10:29:45.780Z",
+  "lastHeartbeatAt": "2026-03-25T10:33:43.708Z",
+  "completedAt": "2026-03-25T10:33:43.708Z",
+  "commit": "b218ef42d0fc77e823a3516d45f1ac7120ab17d0",
+  "tests": [
+    "tests/unit/readme-examples-section.test.js - 41 testes passando (100%)"
+  ],
+  "notes": [
+    "Claim by executor at 2026-03-25T10:29:26.734Z",
+    "Iniciando implementação da seção Exemplos com output esperado",
+    "Investigando se README.md já existe no projeto",
+    "Analisando exemplos existentes para criar seção com output esperado",
+    "Seção Exemplos adicionada com 6 cenários detalhados e outputs esperados",
+    "Executando testes unitários da seção Exemplos",
+    "Commit realizado com sucesso na worktree"
+  ],
+  "artifacts": [
+    "README.md - seção Exemplos completa com 6 cenários",
+    "tests/unit/readme-examples-section.test.js - 41 testes de validação",
+    "jest.config.js - atualizado para suportar .test.js"
+  ],
   "result": {
-    "summary": null,
+    "summary": "Seção \"Exemplos\" adicionada ao README.md com 6 cenários detalhados e outputs esperados completos. Cada exemplo inclui comando de execução, conteúdo MIME relevante, output JSON formatado, e lista de validações realizadas. Criados 41 testes unitários que validam a presença de todos os exemplos, comandos, outputs JSON e cobertura dos cenários do spec de email-processing.",
     "risks": [],
-    "nextSteps": []
+    "nextSteps": [
+      "Task 9.4 pode adicionar instruções de build e deploy ao README.md"
+    ]
   },
   "openspecSource": {
     "origin": "cli",

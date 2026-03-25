@@ -1,0 +1,9 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+"command": {
+   "exec": {
+     "agent": "executor",
+"template": "Verifique se existem atividades para serem feitas, caso tenha atividades em running, verifique se os agentes estão alives, caso não estejam, crie novos agentes para continuar de onde pararam"
+   }
+  }
+}

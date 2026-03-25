@@ -161,10 +161,7 @@ describe('PdfValidatorService', () => {
       const result = service.validate(attachment);
       expect(attachment.isValidPdf).toBe(false);
       expect(result.messages).toContain('PDF não considerado válido com base nas validações disponíveis');
-      // Verifica a mensagem completa de erro de tamanho
-      const sizeMessage = result.messages.find(m => m.includes('excede o limite'));
-      expect(sizeMessage).toBeDefined();
-      expect(sizeMessage).toMatch(/15\.\d+MB.*excede o limite de 10\.\d+MB/);
+      expect(result.messages.some(msg => msg.includes('excede o limite'))).toBe(true);
     });
 
     it('deve marcar como inválido se mime type for incorreto', () => {

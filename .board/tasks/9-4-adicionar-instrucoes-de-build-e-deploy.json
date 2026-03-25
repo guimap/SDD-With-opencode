@@ -11,27 +11,59 @@
   ],
   "blocks": [],
   "parallelizable": false,
-  "status": "blocked",
-  "done": false,
+  "status": "done",
+  "done": true,
   "failed": false,
   "blockedReason": null,
-  "owner": null,
+  "owner": "executor",
   "taskFile": ".board/tasks/9-4-adicionar-instrucoes-de-build-e-deploy.json",
-  "worktreePath": null,
-  "branch": null,
-  "logPath": null,
-  "dispatchedAt": null,
-  "startedAt": null,
-  "lastHeartbeatAt": null,
-  "completedAt": null,
-  "commit": null,
-  "tests": [],
-  "notes": [],
-  "artifacts": [],
+  "worktreePath": "/workspaces/SDD-With-opencode/worktree/lambda-processador-emails-base/9-4-adicionar-instrucoes-de-build-e-deploy",
+  "branch": "feature/lambda-processador-emails-base__9-4-adicionar-instrucoes-de-build-e-deploy",
+  "logPath": "/workspaces/SDD-With-opencode/.logs/9-4-adicionar-instrucoes-de-build-e-deploy.log",
+  "dispatchedAt": "2026-03-25T10:34:26.161Z",
+  "startedAt": "2026-03-25T10:34:42.709Z",
+  "lastHeartbeatAt": "2026-03-25T10:38:24.264Z",
+  "completedAt": "2026-03-25T10:38:24.264Z",
+  "commit": "7341fc57698a99fbfcfc4e2d6ad3d570acfaacd0",
+  "tests": [
+    "tests/documentation/README.test.ts: 54 testes passando validando estrutura e conteúdo da documentação de build e deploy",
+    "Validação de pré-requisitos documentados",
+    "Validação de instruções de build local",
+    "Validação de preparação de pacote Lambda",
+    "Validação de deploy AWS via CLI",
+    "Validação de deploy com Terraform (futuro)",
+    "Validação de configurações de produção",
+    "Validação de monitoramento e logs",
+    "Validação de troubleshooting",
+    "Validação de rollback e CI/CD",
+    "Validação de requisitos da especificação lambda-infrastructure/spec.md"
+  ],
+  "notes": [
+    "Claim by executor at 2026-03-25T10:34:26.161Z",
+    "Iniciando implementação das instruções de build e deploy",
+    "Analisando README existente para adicionar instruções de build e deploy",
+    "Preparando README com instruções de build e deploy",
+    "Seção de build e deploy adicionada. Criando testes unitários.",
+    "Executando testes unitários da documentação",
+    "Todos os testes passaram. Fazendo commit das mudanças."
+  ],
+  "artifacts": [
+    "README.md com seção Build e Deploy completa",
+    "tests/documentation/README.test.ts com 54 testes de validação"
+  ],
   "result": {
-    "summary": null,
-    "risks": [],
-    "nextSteps": []
+    "summary": "Task 9.4 concluída com sucesso. Adicionada seção completa de \"Build e Deploy\" no README.md com instruções detalhadas sobre build local, preparação de pacote Lambda, deploy via AWS CLI e Terraform (futuro), configurações de produção, monitoramento, troubleshooting e automação CI/CD. Criada suite de 54 testes unitários validando todos os requisitos da especificação.",
+    "risks": [
+      "Instruções de Terraform são placeholder para implementação futura (Task 8)",
+      "Deploy manual via AWS CLI requer credenciais configuradas",
+      "Exemplos de comandos AWS assumem configuração padrão"
+    ],
+    "nextSteps": [
+      "Task 8.1-8.4: Implementar infraestrutura Terraform real",
+      "Validar instruções de deploy em ambiente real AWS",
+      "Considerar adicionar scripts de automação para empacotamento",
+      "Testar workflow CI/CD proposto"
+    ]
   },
   "openspecSource": {
     "origin": "cli",

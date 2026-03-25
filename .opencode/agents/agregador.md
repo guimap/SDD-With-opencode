@@ -1,7 +1,6 @@
 ---
 description: Consolida todas as branches concluídas em uma branch de unificação, remove worktrees e arquiva a board ao final.
-mode: subagent
-hidden: true
+mode: primary
 temperature: 0.1
 steps: 50
 permission:

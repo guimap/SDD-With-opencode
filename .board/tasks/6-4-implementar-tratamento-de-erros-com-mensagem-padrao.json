@@ -13,27 +13,54 @@
     "10.1"
   ],
   "parallelizable": false,
-  "status": "blocked",
-  "done": false,
+  "status": "done",
+  "done": true,
   "failed": false,
   "blockedReason": null,
-  "owner": null,
+  "owner": "executor",
   "taskFile": ".board/tasks/6-4-implementar-tratamento-de-erros-com-mensagem-padrao.json",
-  "worktreePath": null,
-  "branch": null,
-  "logPath": null,
-  "dispatchedAt": null,
-  "startedAt": null,
-  "lastHeartbeatAt": null,
-  "completedAt": null,
+  "worktreePath": "/workspaces/SDD-With-opencode/worktree/lambda-processador-emails-base/6-4-implementar-tratamento-de-erros-com-mensagem-padrao",
+  "branch": "feature/lambda-processador-emails-base__6-4-implementar-tratamento-de-erros-com-mensagem-padrao",
+  "logPath": "/workspaces/SDD-With-opencode/.logs/6-4-implementar-tratamento-de-erros-com-mensagem-padrao.log",
+  "dispatchedAt": "2026-03-25T10:29:25.294Z",
+  "startedAt": "2026-03-25T10:29:43.726Z",
+  "lastHeartbeatAt": "2026-03-25T10:33:44.583Z",
+  "completedAt": "2026-03-25T10:33:44.583Z",
   "commit": null,
-  "tests": [],
-  "notes": [],
-  "artifacts": [],
+  "tests": [
+    "CliHandler.test.ts - 10 testes passando",
+    "Teste manual: npm run invoke examples/simple-email.mime - sucesso",
+    "Teste manual: npm run invoke /nonexistent/path/file.mime - erro conforme spec",
+    "Teste manual: npm run invoke examples/malformed-email.mime - processado com tolerância"
+  ],
+  "notes": [
+    "Claim by executor at 2026-03-25T10:29:25.294Z",
+    "Iniciando implementação do tratamento de erros com mensagem padrão",
+    "Analisando código existente. EmailParserService já tem tratamento, preciso criar handler CLI (invoke.js) e handler TS",
+    "Testes unitários criados. Próximo: rodar testes para validar implementação",
+    "Testes passaram. Criando exemplos para teste manual do CLI",
+    "Implementação e testes validados. Fazendo commit das mudanças"
+  ],
+  "artifacts": [
+    "app/src/handlers/cli.ts - Handler CLI com tratamento de erros",
+    "scripts/invoke.js - Script de invocação CLI",
+    "tests/handlers/CliHandler.test.ts - 10 testes unitários",
+    "examples/simple-email.mime - Exemplo de email válido",
+    "examples/malformed-email.mime - Exemplo de email malformado",
+    "package.json - Adicionado ts-node como dependência",
+    "commit: 5e6acb1d6a20c79a2dcfb7198e843f36a5f25112"
+  ],
   "result": {
-    "summary": null,
-    "risks": [],
-    "nextSteps": []
+    "summary": "Implementado tratamento de erros com mensagem padrão no CLI handler conforme especificação. Handler CLI retorna \"Erro XPTO ocorrido, DEVEMOS lidar com exceção\" em todos os cenários de erro.",
+    "risks": [
+      "Parser MIME muito tolerante - aceita conteúdo sem estrutura adequada como válido",
+      "TODO explícito: evolução para logs estruturados e métricas ainda não implementada"
+    ],
+    "nextSteps": [
+      "Task 6.4 completa - handler CLI com tratamento de erros implementado",
+      "Arquivos criados: cli.ts, invoke.js, CliHandler.test.ts, exemplos MIME",
+      "Próxima task pode ser merge ou implementação de features adicionais"
+    ]
   },
   "openspecSource": {
     "origin": "cli",

@@ -4,4 +4,4 @@
 
 export { EmailParserService } from './EmailParserService';
 export { PdfValidatorService } from './PdfValidatorService';
-export { EmailProcessorService, ProcessingResult } from './EmailProcessorService';
+export { EmailProcessorService, EmailProcessingResult } from './EmailProcessorService';

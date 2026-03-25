@@ -18,27 +18,48 @@
     "10.1"
   ],
   "parallelizable": false,
-  "status": "blocked",
-  "done": false,
+  "status": "done",
+  "done": true,
   "failed": false,
   "blockedReason": null,
-  "owner": null,
+  "owner": "executor",
   "taskFile": ".board/tasks/6-1-implementar-script-invoke-js-para-leitura-de-arquivos.json",
-  "worktreePath": null,
-  "branch": null,
-  "logPath": null,
-  "dispatchedAt": null,
-  "startedAt": null,
-  "lastHeartbeatAt": null,
-  "completedAt": null,
-  "commit": null,
-  "tests": [],
-  "notes": [],
-  "artifacts": [],
+  "worktreePath": "/workspaces/SDD-With-opencode/worktree/lambda-processador-emails-base/6-1-implementar-script-invoke-js-para-leitura-de-arquivos",
+  "branch": "task/6-1-implementar-script-invoke-js",
+  "logPath": "/workspaces/SDD-With-opencode/.logs/6-1-implementar-script-invoke-js-para-leitura-de-arquivos.log",
+  "dispatchedAt": "2026-03-25T02:43:50.890Z",
+  "startedAt": "2026-03-25T02:44:02.680Z",
+  "lastHeartbeatAt": "2026-03-25T02:49:16.277Z",
+  "completedAt": "2026-03-25T02:49:16.277Z",
+  "commit": "fd4da15a0f0d55795e74031b275ca112445d8711",
+  "tests": [
+    "tests/unit/invoke-script.test.ts - 14 testes unitários (100%)"
+  ],
+  "notes": [
+    "Claim by executor at 2026-03-25T02:43:50.890Z",
+    "Iniciando implementação do script invoke.js com validação de arquivo e integração com EmailProcessorService",
+    "Analisando specs e estrutura existente. EmailProcessorService ausente, será criado conforme task 5.3",
+    "Script invoke.js implementado. Verificando dependências e criando testes",
+    "Script e testes criados. Preparando para executar testes",
+    "Implementação completa e testada. Preparando para commit"
+  ],
+  "artifacts": [
+    "scripts/invoke.js",
+    "tests/unit/invoke-script.test.ts",
+    "examples/simple-email.mime",
+    "examples/email-with-pdf.mime"
+  ],
   "result": {
-    "summary": null,
-    "risks": [],
-    "nextSteps": []
+    "summary": "Script invoke.js implementado para leitura e processamento de arquivos MIME. Integra com EmailProcessorService, valida tamanho (10MB), retorna JSON formatado. 14 testes unit\\u00e1rios passando. Scripts npm funcionais: 'npm run invoke' e 'npm run invoke:example'. Commit fd4da15 realizado.",
+    "risks": [
+      "ts-node em runtime - script usa ts-node para desenvolvimento. Em produção deve usar arquivos compilados",
+      "Validação de encoding pode falhar com arquivos binários corrompidos"
+    ],
+    "nextSteps": [
+      "Task 6.2 pode ser iniciada agora",
+      "Task 9.1 pode ser iniciada agora",
+      "Task 10.1 pode ser iniciada agora"
+    ]
   },
   "openspecSource": {
     "origin": "cli",

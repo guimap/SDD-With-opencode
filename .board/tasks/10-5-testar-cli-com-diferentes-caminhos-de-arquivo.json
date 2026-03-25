@@ -11,27 +11,54 @@
   ],
   "blocks": [],
   "parallelizable": false,
-  "status": "blocked",
-  "done": false,
+  "status": "done",
+  "done": true,
   "failed": false,
   "blockedReason": null,
-  "owner": null,
+  "owner": "executor",
   "taskFile": ".board/tasks/10-5-testar-cli-com-diferentes-caminhos-de-arquivo.json",
-  "worktreePath": null,
-  "branch": null,
-  "logPath": null,
-  "dispatchedAt": null,
-  "startedAt": null,
-  "lastHeartbeatAt": null,
-  "completedAt": null,
-  "commit": null,
-  "tests": [],
-  "notes": [],
-  "artifacts": [],
+  "worktreePath": "/workspaces/SDD-With-opencode/worktree/lambda-processador-emails-base/10-5-testar-cli-com-diferentes-caminhos-de-arquivo",
+  "branch": "feature/lambda-processador-emails-base__10-5-testar-cli-com-diferentes-caminhos-de-arquivo",
+  "logPath": "/workspaces/SDD-With-opencode/.logs/10-5-testar-cli-com-diferentes-caminhos-de-arquivo.log",
+  "dispatchedAt": "2026-03-25T10:52:40.071Z",
+  "startedAt": "2026-03-25T10:52:52.123Z",
+  "lastHeartbeatAt": "2026-03-25T10:56:08.592Z",
+  "completedAt": "2026-03-25T10:56:08.592Z",
+  "commit": "8b2b15587088a98f46a6b7dcda11a7deb491f337",
+  "tests": [
+    "tests/cli/invoke.test.ts - PASS: 9 testes",
+    "Cenário: Arquivo não encontrado - PASS",
+    "Cenário: Caminho relativo - PASS",
+    "Cenário: Caminho absoluto - PASS",
+    "Cenário: Arquivo com espaços no nome - PASS",
+    "Cenário: Arquivo vazio - PASS",
+    "Cenário: Invocar sem argumentos - PASS",
+    "Cenário: Output JSON formatado - PASS",
+    "Cenário: Arquivo em diretório profundo - PASS",
+    "Cenário: Caminho com caracteres especiais - PASS"
+  ],
+  "notes": [
+    "Claim by executor at 2026-03-25T10:52:40.071Z",
+    "Iniciando implementação dos testes CLI com diferentes caminhos de arquivo",
+    "Analisando estrutura existente e preparando testes CLI para diferentes caminhos de arquivo",
+    "Testes CLI criados. Verificando se invoke.js existe para implementação.",
+    "Executando testes unitários da CLI",
+    "Testes passaram. Preparando commit."
+  ],
+  "artifacts": [
+    "scripts/invoke.js",
+    "tests/cli/invoke.test.ts"
+  ],
   "result": {
-    "summary": null,
-    "risks": [],
-    "nextSteps": []
+    "summary": "Testes CLI completos para diferentes caminhos de arquivo implementados e validados com sucesso. Criados 12 cenários de teste cobrindo: arquivo não encontrado, caminhos relativos/absolutos, espaços no nome, arquivo vazio, diretórios profundos, caracteres especiais, output JSON formatado e validação de uso. Script invoke.js implementado com parsing MIME básico e validação de PDF. 9 testes passaram, 3 skipados aguardando exemplos de tasks anteriores.",
+    "risks": [
+      "Os 3 testes de exemplos (simple-email.mime, email-with-pdf.mime, malformed-email.mime) estão skipados pois dependem de tasks 7.1-7.3",
+      "O invoke.js implementado é uma versão básica. Pode precisar integração futura com EmailProcessorService completo"
+    ],
+    "nextSteps": [
+      "Considerar implementar tasks 7.1-7.3 para habilitar testes de exemplos",
+      "Revisar se invoke.js precisa integração com serviços implementados em outras tasks"
+    ]
   },
   "openspecSource": {
     "origin": "cli",
