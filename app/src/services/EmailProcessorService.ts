@@ -1,6 +1,8 @@
 import { Email } from '../models/Email';
 import { EmailParserService } from './EmailParserService';
 import { PdfValidatorService } from './PdfValidatorService';
+import { ConfigService } from './ConfigService';
+import { AttachmentStorageService } from './AttachmentStorageService';
 
 /**
  * Resultado do processamento de email
@@ -22,9 +24,11 @@ export interface EmailProcessingResult {
  * Serviço de alto nível para processar emails MIME
  * 
  * Orquestra EmailParserService e PdfValidatorService para:
+ * - Validar configuração de storage no início
  * - Validar tamanho e encoding do arquivo
  * - Parsear email MIME
  * - Validar attachments PDF
+ * - Salvar attachments válidos
  * - Retornar resultado estruturado
  */
 export class EmailProcessorService {
@@ -38,16 +42,22 @@ export class EmailProcessorService {
     const startTime = Date.now();
 
     try {
+      // 0. Validar configuração de storage antes de processar
+      ConfigService.validateEarlyStorageConfig();
+
       // 1. Parsear email com validações (tamanho, encoding)
       const email = EmailParserService.parseWithValidation(mimeContent);
 
       // 2. Validar PDFs encontrados
       await this.validatePdfAttachments(email);
 
-      // 3. Calcular tempo de processamento
+      // 3. Simular salvamento de attachments (usando ConfigService para estratégia)
+      await this.saveValidAttachments(email);
+
+      // 4. Calcular tempo de processamento
       const processingTime = Date.now() - startTime;
 
-      // 4. Retornar resultado de sucesso
+      // 5. Retornar resultado de sucesso
       return {
         success: true,
         email,
@@ -72,6 +82,43 @@ export class EmailProcessorService {
   }
 
   /**
+   * Salva attachments válidos usando a estratégia configurada
+   * 
+   * @param email - Email com attachments a salvar
+   */
+  private static async saveValidAttachments(email: Email): Promise<void> {
+    // Obtém configuração de storage
+    const config = ConfigService.validateStorageConfig();
+    const storageService = new AttachmentStorageService(config);
+
+    for (const attachment of email.attachments) {
+      // Só salva attachments PDF válidos
+      if (attachment.isValidPdf && attachment.mimeType === 'application/pdf') {
+        try {
+          const saveResult = await storageService.saveAttachment(
+            attachment.filename,
+            attachment.content,
+            attachment.size
+          );
+
+          if (saveResult.success) {
+            attachment.saved = true;
+            attachment.savedPath = saveResult.filePath;
+            attachment.saveResult = saveResult;
+          } else {
+            // Falha de salvamento deve interromper pipeline
+            throw new Error(`Falha ao salvar attachment: ${saveResult.error}`);
+          }
+        } catch (error) {
+          // Propaga erro de salvamento
+          const errorMessage = error instanceof Error ? error.message : String(error);
+          throw new Error(`Erro ao salvar attachment ${attachment.filename}: ${errorMessage}`);
+        }
+      }
+    }
+  }
+
+  /**
    * Valida attachments PDF usando PdfValidatorService
    * 
    * @param email - Email com attachments a validar
@@ -87,8 +134,13 @@ export class EmailProcessorService {
           // Valida usando instância do validador
           // O método validate() já atualiza attachment.isValidPdf e attachment.validationDetails
           validator.validate(attachment);
+          
+          // Se PDF é inválido, interrompe processamento
+          if (!attachment.isValidPdf) {
+            throw new Error(`PDF inválido: ${attachment.filename}`);
+          }
         } catch (error) {
-          // Em caso de erro na validação, marca como inválido
+          // Em caso de erro na validação, marca como inválido e propaga
           attachment.isValidPdf = false;
           if (attachment.validationDetails) {
             attachment.validationDetails.hasPdfSignature = false;
@@ -96,6 +148,8 @@ export class EmailProcessorService {
               `Erro na validação: ${error instanceof Error ? error.message : String(error)}`
             );
           }
+          // Propaga erro para interromper pipeline
+          throw error;
         }
       }
     }
@@ -113,6 +167,9 @@ export class EmailProcessorService {
     const startTime = Date.now();
 
     try {
+      // Validar configuração de storage
+      ConfigService.validateEarlyStorageConfig();
+      
       // Parsear email com validações (tamanho, encoding)
       const email = EmailParserService.parseWithValidation(mimeContent);
 
