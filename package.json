@@ -11,7 +11,13 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"
   },
-  "keywords": ["aws", "lambda", "email", "mime", "pdf"],
+  "keywords": [
+    "aws",
+    "lambda",
+    "email",
+    "mime",
+    "pdf"
+  ],
   "author": "",
   "license": "MIT",
   "devDependencies": {
@@ -19,7 +25,7 @@
     "@types/node": "^20.11.24",
     "jest": "^29.7.0",
     "ts-jest": "^29.1.2",
+    "ts-node": "^10.9.2",
     "typescript": "^5.3.3"
-  },
-  "dependencies": {}
+  }
 }
