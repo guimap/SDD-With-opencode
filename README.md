@@ -97,23 +97,290 @@ npm run build
 
 ## 💡 Como Usar
 
-> **Nota**: Instruções detalhadas de uso serão adicionadas na Task 9.2
+### Instalação de Dependências
 
-Comandos básicos disponíveis:
+Antes de começar, certifique-se de instalar todas as dependências do projeto:
 
 ```bash
-# Compilar o projeto
+npm install
+```
+
+Este comando instala:
+- TypeScript e tipos necessários (`@types/node`, `@types/jest`)
+- Jest para testes unitários
+- ts-jest para executar testes TypeScript
+- Todas as dependências de desenvolvimento
+
+### Compilação do Projeto
+
+Para compilar o código TypeScript para JavaScript:
+
+```bash
 npm run build
+```
 
-# Executar testes
+**O que acontece:**
+- TypeScript Compiler (`tsc`) compila os arquivos `.ts` em `app/src/`
+- Código compilado é gerado no diretório `dist/`
+- Verifica erros de tipo e sintaxe
+
+**Saída esperada:**
+```
+dist/
+├── handlers/
+├── services/
+├── utils/
+├── models/
+└── interfaces/
+```
+
+### Execução Local
+
+#### Processar um arquivo MIME específico
+
+```bash
+npm run invoke -- <caminho-para-arquivo.mime>
+```
+
+**Exemplo 1: Email simples**
+```bash
+npm run invoke -- examples/simple-email.mime
+```
+
+**Exemplo 2: Email com PDF anexado**
+```bash
+npm run invoke -- examples/email-with-pdf.mime
+```
+
+**Saída esperada:**
+```json
+=== Lambda Email Processor - Local Invoke ===
+
+Processando arquivo: examples/email-with-pdf.mime
+
+Arquivo lido com sucesso (15234 bytes)
+
+Processando email...
+
+=== Resultado ===
+{
+  "success": true,
+  "email": {
+    "from": "sender@example.com",
+    "to": "recipient@example.com",
+    "subject": "Invoice #12345",
+    "date": "2024-03-15T10:30:00.000Z",
+    "body": "Please find attached the invoice for this month.",
+    "attachments": [
+      {
+        "filename": "invoice.pdf",
+        "contentType": "application/pdf",
+        "size": 8192,
+        "isPdf": true,
+        "isValid": true
+      }
+    ]
+  }
+}
+
+✓ Processamento concluído com sucesso
+```
+
+#### Atalho para exemplo padrão
+
+Para executar rapidamente com o exemplo incluído:
+
+```bash
+npm run invoke:example
+```
+
+Este comando executa automaticamente:
+```bash
+node scripts/invoke.js examples/email-with-pdf.mime
+```
+
+### Flags e Opções Disponíveis
+
+#### Script invoke.js
+
+**Uso básico:**
+```bash
+node scripts/invoke.js <caminho-arquivo>
+```
+
+**Validações automáticas:**
+- ✅ Verifica se o arquivo existe
+- ✅ Valida se é um arquivo (não diretório)
+- ✅ Verifica limite de tamanho (10MB máximo)
+- ✅ Valida encoding UTF-8
+
+**Códigos de saída:**
+- `0` - Processamento bem-sucedido
+- `1` - Erro (arquivo não encontrado, tamanho excedido, falha no processamento)
+
+**Exemplos de erro:**
+
+```bash
+# Arquivo não encontrado
+$ npm run invoke -- arquivo-inexistente.mime
+Erro: Arquivo não encontrado: arquivo-inexistente.mime
+
+# Arquivo muito grande
+$ npm run invoke -- arquivo-grande.mime
+Erro: Arquivo excede limite de 10MB
+Tamanho: 12.45MB
+
+# Sem argumentos
+$ npm run invoke
+Erro: Caminho do arquivo MIME não especificado
+
+Uso: node scripts/invoke.js <path-to-mime-file>
+
+Exemplos:
+  node scripts/invoke.js examples/simple-email.mime
+  node scripts/invoke.js examples/email-with-pdf.mime
+  npm run invoke -- examples/email-with-pdf.mime
+  npm run invoke:example
+```
+
+### Executar Testes
+
+#### Todos os testes
+```bash
 npm test
+```
 
-# Executar testes em modo watch
+Executa toda a suite de testes unitários com Jest.
+
+**Saída esperada:**
+```
+ PASS  app/src/services/__tests__/EmailParserService.test.ts
+ PASS  app/src/services/__tests__/PdfValidatorService.test.ts
+ PASS  app/src/utils/__tests__/mime-header-parser.test.ts
+
+Test Suites: 8 passed, 8 total
+Tests:       45 passed, 45 total
+Snapshots:   0 total
+Time:        2.456 s
+```
+
+#### Modo watch (desenvolvimento)
+```bash
 npm run test:watch
+```
 
-# Gerar coverage de testes
+Mantém Jest rodando e reexecuta testes automaticamente quando arquivos são modificados.
+
+**Útil para:**
+- Desenvolvimento iterativo
+- TDD (Test-Driven Development)
+- Feedback imediato de mudanças
+
+#### Coverage de testes
+```bash
 npm run test:coverage
 ```
+
+Gera relatório completo de cobertura de código.
+
+**Saída esperada:**
+```
+--------------------------|---------|----------|---------|---------|-------------------
+File                      | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+--------------------------|---------|----------|---------|---------|-------------------
+All files                 |   92.15 |    88.23 |   94.44 |   92.15 |
+ services                 |   95.23 |    91.66 |  100.00 |   95.23 |
+  EmailParserService.ts   |   96.15 |    93.75 |  100.00 |   96.15 | 45-47
+  PdfValidatorService.ts  |   94.11 |    87.50 |  100.00 |   94.11 | 23-25
+ utils                    |   89.47 |    84.61 |   88.88 |   89.47 |
+  mime-header-parser.ts   |   90.00 |    85.71 |   88.88 |   90.00 | 67-69
+--------------------------|---------|----------|---------|---------|-------------------
+```
+
+**Relatório HTML:**
+- Gerado em: `coverage/lcov-report/index.html`
+- Abra no navegador para visualização interativa
+
+### Comandos de Desenvolvimento Úteis
+
+#### Limpar build anterior
+```bash
+rm -rf dist/
+```
+
+#### Compilar e executar em sequência
+```bash
+npm run build && npm run invoke:example
+```
+
+#### Verificar tipos sem compilar
+```bash
+npx tsc --noEmit
+```
+
+Valida tipos TypeScript sem gerar arquivos de saída.
+
+#### Executar arquivo TypeScript diretamente (desenvolvimento)
+```bash
+npx ts-node app/src/handlers/lambda.ts
+```
+
+#### Listar exemplos disponíveis
+```bash
+ls -lh examples/
+```
+
+**Exemplos incluídos:**
+- `simple-email.mime` - Email básico sem attachments
+- `email-with-pdf.mime` - Email com PDF anexado (cenário completo)
+
+### Workflow Completo de Desenvolvimento
+
+```bash
+# 1. Instalar dependências
+npm install
+
+# 2. Compilar projeto
+npm run build
+
+# 3. Executar testes
+npm test
+
+# 4. Testar localmente com exemplo
+npm run invoke:example
+
+# 5. Desenvolver com testes em watch
+npm run test:watch
+# (em outro terminal)
+
+# 6. Validar coverage antes de commit
+npm run test:coverage
+```
+
+### Dicas e Melhores Práticas
+
+1. **Sempre compile antes de testar mudanças:**
+   ```bash
+   npm run build && npm run invoke:example
+   ```
+
+2. **Use test:watch durante desenvolvimento:**
+   - Feedback instantâneo
+   - Detecta problemas rapidamente
+
+3. **Valide coverage regularmente:**
+   - Meta: >90% de cobertura
+   - Identifique código não testado
+
+4. **Teste com seus próprios arquivos MIME:**
+   ```bash
+   npm run invoke -- /path/to/seu-email.mime
+   ```
+
+5. **Verifique limites:**
+   - Arquivos até 10MB
+   - UTF-8 encoding obrigatório
+   - Validação automática de PDF
 
 ## 📚 Exemplos
 
