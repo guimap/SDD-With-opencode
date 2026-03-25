@@ -1,6 +1,9 @@
 import { Email } from '../models/Email';
 import { EmailParserService } from './EmailParserService';
 import { PdfValidatorService } from './PdfValidatorService';
+import { AttachmentSaveService } from './AttachmentSaveService';
+import { IAttachmentStorageStrategy } from '../interfaces/IAttachmentStorageStrategy';
+import { AttachmentSaveException } from '../exceptions/AttachmentSaveException';
 
 /**
  * Resultado do processamento de email
@@ -29,12 +32,19 @@ export interface EmailProcessingResult {
  */
 export class EmailProcessorService {
   /**
-   * Processa um arquivo MIME completo
+   * Processa um arquivo MIME completo com salvamento de attachments
+   * 
+   * Esta versão inclui a etapa de salvamento após validação de PDFs.
+   * Propaga exceções de falha de salvamento para interromper a pipeline.
    * 
    * @param mimeContent - Conteúdo do arquivo MIME
+   * @param storageStrategy - Estratégia de salvamento a usar (opcional)
    * @returns Resultado estruturado do processamento
    */
-  static async processEmail(mimeContent: string): Promise<EmailProcessingResult> {
+  static async processEmailWithSave(
+    mimeContent: string,
+    storageStrategy?: IAttachmentStorageStrategy
+  ): Promise<EmailProcessingResult> {
     const startTime = Date.now();
 
     try {
@@ -44,17 +54,32 @@ export class EmailProcessorService {
       // 2. Validar PDFs encontrados
       await this.validatePdfAttachments(email);
 
-      // 3. Calcular tempo de processamento
+      // 3. Salvar attachments válidos (se strategy fornecida)
+      if (storageStrategy) {
+        await this.saveValidAttachments(email, storageStrategy);
+      }
+
+      // 4. Calcular tempo de processamento
       const processingTime = Date.now() - startTime;
 
-      // 4. Retornar resultado de sucesso
+      // 5. Retornar resultado de sucesso
       return {
         success: true,
         email,
         processingTime
       };
     } catch (error) {
-      // Tratamento de exceções conforme spec
+      // Tratamento específico para exceções de salvamento
+      if (error instanceof AttachmentSaveException) {
+        return {
+          success: false,
+          error: `Erro XPTO ocorrido, DEVEMOS lidar com exceção: Falha ao salvar attachment "${error.filename}": ${error.details}`,
+          details: error.stack,
+          processingTime: Date.now() - startTime
+        };
+      }
+
+      // Tratamento de exceções conforme spec (outros tipos)
       const errorMessage = error instanceof Error ? error.message : String(error);
       
       // Se já possui o padrão da spec, mantém
@@ -69,6 +94,40 @@ export class EmailProcessorService {
         processingTime: Date.now() - startTime
       };
     }
+  }
+
+  /**
+   * Salva attachments PDF válidos usando a estratégia configurada
+   * 
+   * IMPORTANTE: Este método propaga exceções de falha de salvamento
+   * para interromper a pipeline conforme especificação.
+   * 
+   * @param email - Email com attachments a salvar
+   * @param storageStrategy - Estratégia de salvamento
+   * @throws AttachmentSaveException - Em caso de falha de salvamento
+   */
+  private static async saveValidAttachments(
+    email: Email, 
+    storageStrategy: IAttachmentStorageStrategy
+  ): Promise<void> {
+    const saveService = new AttachmentSaveService(storageStrategy);
+    
+    // Filtra apenas attachments PDF válidos
+    const validPdfAttachments = email.attachments.filter(attachment => {
+      const isPdf = attachment.mimeType === 'application/pdf' || 
+                    attachment.filename.toLowerCase().endsWith('.pdf');
+      return isPdf && attachment.isValidPdf === true;
+    });
+
+    // Se não há attachments válidos para salvar, não faz nada
+    if (validPdfAttachments.length === 0) {
+      return;
+    }
+
+    // Tenta salvar todos os attachments válidos
+    // PROPAGAÇÃO DE EXCEÇÕES: Se falhar, a exceção será propagada
+    // automaticamente pelo AttachmentSaveService, interrompendo a pipeline
+    await saveService.saveAttachments(validPdfAttachments, true);
   }
 
   /**
@@ -99,6 +158,17 @@ export class EmailProcessorService {
         }
       }
     }
+  }
+
+  /**
+   * Processa um arquivo MIME completo (versão original, sem salvamento)
+   * 
+   * @param mimeContent - Conteúdo do arquivo MIME
+   * @returns Resultado estruturado do processamento
+   */
+  static async processEmail(mimeContent: string): Promise<EmailProcessingResult> {
+    // Chama a versão com salvamento sem storage strategy
+    return this.processEmailWithSave(mimeContent);
   }
 
   /**

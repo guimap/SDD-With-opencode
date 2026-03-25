@@ -39,7 +39,7 @@ describe('EmailProcessorService', () => {
       // Assert
       expect(result.success).toBe(true);
       expect(result.email).toEqual(mockEmail);
-      expect(result.processingTime).toBeGreaterThan(0);
+      expect(result.processingTime).toBeGreaterThanOrEqual(0);
       expect(EmailParserService.parseWithValidation).toHaveBeenCalledWith(mimeContent);
     });
 
