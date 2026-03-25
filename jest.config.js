@@ -6,6 +6,8 @@ module.exports = {
   testMatch: [
     '**/tests/**/*.test.ts',
     '**/tests/**/*.spec.ts',
+    '**/tests/**/*.test.js',
+    '**/tests/**/*.spec.js',
     '**/__tests__/**/*.test.ts',
     '**/__tests__/**/*.spec.ts'
   ],
@@ -19,7 +21,8 @@ module.exports = {
     '^@/(.*)$': '<rootDir>/app/src/$1'
   },
   transform: {
-    '^.+\\.tsx?$': 'ts-jest'
+    '^.+\\.tsx?$': 'ts-jest',
+    '^.+\\.jsx?$': 'babel-jest'
   },
   testPathIgnorePatterns: [
     '/node_modules/',
