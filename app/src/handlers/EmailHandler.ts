@@ -1,4 +1,5 @@
 import { EmailProcessorService, EmailProcessingResult } from '../services/EmailProcessorService';
+import { StorageStrategySelector } from '../services/StorageStrategySelector';
 
 /**
  * Interface para evento Lambda ou entrada CLI
@@ -38,6 +39,9 @@ export class EmailHandler {
    */
   static async handle(input: HandlerInput): Promise<HandlerResponse> {
     try {
+      // Validar configuração de storage no início da execução
+      StorageStrategySelector.validateStorageConfiguration();
+      
       let result: EmailProcessingResult;
 
       // Se recebeu filePath, processa arquivo
