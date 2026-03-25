@@ -7,6 +7,7 @@
     "build": "tsc",
     "invoke": "node scripts/invoke.js",
     "invoke:example": "node scripts/invoke.js examples/email-with-pdf.mime",
+    "invoke:local": "node scripts/invoke.js",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"
