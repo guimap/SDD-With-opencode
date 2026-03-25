@@ -1,0 +1,3 @@
+Esta não é uma mensagem MIME válida!
+Falta estrutura de headers e corpo.
+O sistema deve retornar: "Erro XPTO ocorrido, DEVEMOS lidar com exceção"

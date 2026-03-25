@@ -1,13 +1,8 @@
 From: sender@example.com
-To: recipient@example.com
-Subject: Test Email Simple
-Date: Mon, 25 Mar 2026 02:00:00 +0000
-MIME-Version: 1.0
+To: receiver@example.com
+Subject: Test Email - Tratamento de Erros
+Date: Wed, 25 Mar 2026 10:00:00 -0300
 Content-Type: text/plain; charset=UTF-8
 
-Hello,
-
-This is a simple test email.
-
-Best regards,
-Sender
+Este é um email de teste simples para validar o tratamento de erros do CLI handler.
+O sistema deve processar este email corretamente e exibir JSON formatado.
