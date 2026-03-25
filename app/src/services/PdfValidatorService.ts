@@ -1,11 +1,17 @@
 import { Attachment, PdfValidationDetails } from '../models/Attachment';
+import { SizeConfigUtil } from '../utils/SizeConfigUtil';
 
 /**
  * Serviço para validação básica de PDFs
  * TODO: Evoluir para validação mais robusta (mime type, conteúdo, etc.)
  */
 export class PdfValidatorService {
-  private readonly MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+  private readonly maxSizeMB: number;
+
+  constructor(maxSizeMB?: number) {
+    // Usa utilitário centralizado para configuração de tamanho
+    this.maxSizeMB = SizeConfigUtil.getMaxAttachmentSizeMB(maxSizeMB);
+  }
 
   /**
    * Valida se um attachment é um PDF válido
@@ -109,12 +115,12 @@ export class PdfValidatorService {
   }
 
   /**
-   * Valida o tamanho do arquivo (limite de 10MB)
+   * Valida o tamanho do arquivo
    * @param size Tamanho em bytes
    * @returns true se estiver dentro do limite
    */
   validateFileSize(size: number): boolean {
-    return size <= this.MAX_FILE_SIZE;
+    return SizeConfigUtil.isWithinSizeLimit(size, this.maxSizeMB);
   }
 
   /**
@@ -123,9 +129,7 @@ export class PdfValidatorService {
    * @returns Mensagem de erro
    */
   getSizeErrorMessage(size: number): string {
-    const sizeMB = (size / (1024 * 1024)).toFixed(2);
-    const maxMB = (this.MAX_FILE_SIZE / (1024 * 1024)).toFixed(2);
-    return `Tamanho do arquivo (${sizeMB}MB) excede o limite de ${maxMB}MB`;
+    return SizeConfigUtil.getSizeExceededMessage(size, this.maxSizeMB);
   }
 
   /**

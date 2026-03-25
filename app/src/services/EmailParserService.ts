@@ -4,6 +4,7 @@ import { MimeHeaderParser } from '../utils/mime-header-parser';
 import { MimeBodyExtractor } from '../utils/mime-body-extractor';
 import { MultipartDetector, MultipartPart } from '../utils/multipart-detector';
 import { AttachmentMetadataExtractor } from '../utils/attachment-metadata-extractor';
+import { SizeConfigUtil } from '../utils/SizeConfigUtil';
 
 /**
  * Serviço para parsing de emails MIME
@@ -205,14 +206,16 @@ export class EmailParserService {
   }
 
   /**
-   * Valida se o email é muito grande (limite de 10MB conforme spec)
+   * Valida se o email é muito grande
+   * Utiliza configuração centralizada do SizeConfigUtil
    */
-  static validateSize(mimeContent: string, maxSizeMB: number = 10): void {
+  static validateSize(mimeContent: string, maxSizeMB?: number): void {
     const size = Buffer.byteLength(mimeContent, 'utf8');
-    const maxSizeBytes = maxSizeMB * 1024 * 1024;
+    const limitMB = SizeConfigUtil.getMaxAttachmentSizeMB(maxSizeMB);
+    const maxSizeBytes = SizeConfigUtil.getMaxAttachmentSizeBytes(maxSizeMB);
     
     if (size > maxSizeBytes) {
-      throw new Error(`Arquivo MIME excede limite de ${maxSizeMB}MB. Tamanho: ${(size / (1024 * 1024)).toFixed(2)}MB`);
+      throw new Error(`Arquivo MIME excede limite de ${limitMB}MB. Tamanho: ${(size / (1024 * 1024)).toFixed(2)}MB`);
     }
   }
 
