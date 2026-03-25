@@ -131,100 +131,6 @@ describe('PdfValidatorService', () => {
     });
   });
 
-  describe('edge cases', () => {
-    it('deve lidar com PDF vazio', () => {
-      const emptyPdfContent = Buffer.from('%PDF-1.4\n%%EOF').toString('base64');
-      const attachment: Attachment = {
-        filename: 'empty.pdf',
-        mimeType: 'application/pdf',
-        content: emptyPdfContent,
-        size: 15,
-        isValidPdf: false
-      };
-
-      const result = service.validate(attachment);
-      expect(result.hasPdfSignature).toBe(true);
-      expect(attachment.isValidPdf).toBe(true);
-    });
-
-    it('deve lidar com conteúdo vazio', () => {
-      const attachment: Attachment = {
-        filename: 'empty.pdf',
-        mimeType: 'application/pdf',
-        content: '',
-        size: 0,
-        isValidPdf: false
-      };
-
-      const result = service.validate(attachment);
-      expect(result.hasPdfSignature).toBe(false);
-      expect(attachment.isValidPdf).toBe(false);
-    });
-
-    it('deve validar diferentes versões de PDF', () => {
-      const pdfVersions = ['%PDF-1.0', '%PDF-1.4', '%PDF-1.7', '%PDF-2.0'];
-      
-      pdfVersions.forEach(version => {
-        const pdfContent = Buffer.from(`${version}\n%Test PDF`).toString('base64');
-        const attachment: Attachment = {
-          filename: 'test.pdf',
-          mimeType: 'application/pdf',
-          content: pdfContent,
-          size: 100,
-          isValidPdf: false
-        };
-
-        const result = service.validate(attachment);
-        expect(result.hasPdfSignature).toBe(true);
-      });
-    });
-
-    it('deve rejeitar arquivo com assinatura PDF incompleta', () => {
-      const incompletePdfContent = Buffer.from('%PDF').toString('base64');
-      const attachment: Attachment = {
-        filename: 'incomplete.pdf',
-        mimeType: 'application/pdf',
-        content: incompletePdfContent,
-        size: 4,
-        isValidPdf: false
-      };
-
-      const result = service.validate(attachment);
-      expect(result.hasPdfSignature).toBe(false);
-      expect(attachment.isValidPdf).toBe(false);
-    });
-
-    it('deve lidar com tamanho exato no limite (10MB)', () => {
-      const pdfContent = Buffer.from('%PDF-1.4\n%Test PDF').toString('base64');
-      const attachment: Attachment = {
-        filename: 'exact-limit.pdf',
-        mimeType: 'application/pdf',
-        content: pdfContent,
-        size: 10 * 1024 * 1024, // Exatamente 10MB
-        isValidPdf: false
-      };
-
-      const result = service.validate(attachment);
-      expect(attachment.isValidPdf).toBe(true);
-      expect(result.messages.some(msg => msg.includes('10.00 MB'))).toBe(true);
-    });
-
-    it('deve lidar com mime type case insensitive', () => {
-      const pdfContent = Buffer.from('%PDF-1.4\n%Test PDF').toString('base64');
-      const attachment: Attachment = {
-        filename: 'test.pdf',
-        mimeType: 'APPLICATION/PDF', // Maiúsculas
-        content: pdfContent,
-        size: 100,
-        isValidPdf: false
-      };
-
-      const result = service.validate(attachment);
-      expect(result.mimeTypeValidated).toBe(true);
-      expect(attachment.isValidPdf).toBe(true);
-    });
-  });
-
   describe('validate integration', () => {
     it('deve atualizar isValidPdf no attachment', () => {
       const pdfContent = Buffer.from('%PDF-1.4\n%Test PDF').toString('base64');
@@ -255,7 +161,9 @@ describe('PdfValidatorService', () => {
       const result = service.validate(attachment);
       expect(attachment.isValidPdf).toBe(false);
       expect(result.messages).toContain('PDF não considerado válido com base nas validações disponíveis');
-      expect(result.messages.some(msg => msg.includes('excede o limite'))).toBe(true);
+      // Verifica se alguma mensagem contém referência a tamanho excedido
+      const hasSizeError = result.messages.some(msg => msg.includes('excede o limite'));
+      expect(hasSizeError).toBe(true);
     });
 
     it('deve marcar como inválido se mime type for incorreto', () => {

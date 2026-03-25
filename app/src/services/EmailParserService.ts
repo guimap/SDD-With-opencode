@@ -16,6 +16,11 @@ export class EmailParserService {
     const startTime = Date.now();
     
     try {
+      // Validação básica do conteúdo
+      if (!mimeContent || mimeContent.trim().length === 0) {
+        throw new Error('Conteúdo MIME vazio ou inválido');
+      }
+      
       // 1. Parsear headers de email usando MimeHeaderParser
       const headers = this.parseHeaders(mimeContent);
       
@@ -46,6 +51,36 @@ export class EmailParserService {
   private static parseHeaders(mimeContent: string): EmailHeaders {
     const headers = MimeHeaderParser.extractEmailHeaders(mimeContent);
     
+    // Valida se possui pelo menos alguma estrutura de email válida
+    // Um email válido deve ter pelo menos uma linha com formato "Header: Value" antes de uma linha vazia
+    const lines = mimeContent.split('\n');
+    let hasValidHeader = false;
+    
+    for (const line of lines) {
+      const trimmedLine = line.trim();
+      
+      // Primeira linha vazia marca fim dos headers
+      if (trimmedLine === '') {
+        break;
+      }
+      
+      // Verifica se linha parece um header válido (não começa com espaço e tem :)
+      if (!line.startsWith(' ') && !line.startsWith('\t') && line.includes(':')) {
+        const colonIndex = line.indexOf(':');
+        const headerName = line.substring(0, colonIndex).trim();
+        
+        // Header name deve ter pelo menos 1 caractere e não conter espaços
+        if (headerName.length > 0 && !headerName.includes(' ')) {
+          hasValidHeader = true;
+        }
+      }
+    }
+    
+    // Se não encontrou nenhum header válido, não é um email válido
+    if (!hasValidHeader) {
+      throw new Error('Conteúdo não possui estrutura de email válida (nenhum header encontrado)');
+    }
+    
     // Garante que os campos obrigatórios existam
     const { from, to, subject, date, ...otherHeaders } = headers;
     return {
@@ -68,6 +103,17 @@ export class EmailParserService {
    * Extrai attachments do email
    */
   private static extractAttachments(mimeContent: string): Attachment[] {
+    // Verifica se é multipart
+    const isMultipart = MimeHeaderParser.isMultipart(mimeContent);
+    
+    if (isMultipart) {
+      // Valida se possui boundary quando é multipart
+      const boundary = MimeHeaderParser.getBoundary(mimeContent);
+      if (!boundary) {
+        throw new Error('Email multipart não possui boundary definido no Content-Type');
+      }
+    }
+    
     // Detecta partes multipart
     const parts = MultipartDetector.detectParts(mimeContent);
     

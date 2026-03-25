@@ -82,11 +82,11 @@ ZW5kb2JqCg==
     });
 
     it('should handle parsing errors gracefully', () => {
-      // Testa que o serviço não crasha com conteúdo inválido
+      // Testa que o serviço lança exceção com conteúdo inválido conforme spec
       const invalidContent = 'Not a valid email';
       expect(() => {
         EmailParserService.parse(invalidContent);
-      }).not.toThrow();
+      }).toThrow(/Erro XPTO ocorrido, DEVEMOS lidar com exceção/);
     });
   });
 
