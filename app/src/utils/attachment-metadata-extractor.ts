@@ -50,24 +50,27 @@ export class AttachmentMetadataExtractor {
     // Calcula tamanho
     const size = this.calculateSize(content, encoding);
     
+    // Decodifica conteúdo para validação (se necessário)
+    const decodedContent = this.decodeContent(content, encoding);
+    
     // Verifica se é PDF
-    const isPdf = this.isPdf(content, contentType, filename);
+    const isPdf = this.isPdf(decodedContent, contentType, filename);
     
     // Extrai metadados específicos de PDF
     let pdfVersion: string | undefined;
     let estimatedPageCount: number | undefined;
     
     if (isPdf) {
-      pdfVersion = this.extractPdfVersion(content);
-      estimatedPageCount = this.estimatePdfPageCount(content);
+      pdfVersion = this.extractPdfVersion(decodedContent);
+      estimatedPageCount = this.estimatePdfPageCount(decodedContent);
     }
     
     // Detalhes de validação
     const validationDetails = {
-      hasPdfSignature: content.startsWith('%PDF-'),
-      mimeTypeValidated: this.validateMimeType(contentType, filename, content),
-      contentValidated: isPdf && this.validatePdfContent(content),
-      messages: this.generateValidationMessages(content, contentType, filename)
+      hasPdfSignature: decodedContent.startsWith('%PDF-'),
+      mimeTypeValidated: this.validateMimeType(contentType, filename, decodedContent),
+      contentValidated: isPdf && this.validatePdfContent(decodedContent),
+      messages: this.generateValidationMessages(decodedContent, contentType, filename)
     };
 
     return {
@@ -141,6 +144,30 @@ export class AttachmentMetadataExtractor {
     
     // Encoding padrão (7bit, 8bit, binary)
     return Buffer.byteLength(content, 'utf8');
+  }
+
+  /**
+   * Decodifica conteúdo conforme encoding
+   */
+  private static decodeContent(content: string, encoding?: string): string {
+    if (encoding === 'base64') {
+      try {
+        // Remove quebras de linha e espaços que podem estar no base64
+        const cleanedContent = content.replace(/[\r\n\s]/g, '');
+        return Buffer.from(cleanedContent, 'base64').toString('utf-8');
+      } catch (error) {
+        // Se falhar ao decodificar, retorna conteúdo original
+        return content;
+      }
+    } else if (encoding === 'quoted-printable') {
+      // Decodifica quoted-printable
+      return content.replace(/=([0-9A-F]{2})/gi, (_match, hex) => {
+        return String.fromCharCode(parseInt(hex, 16));
+      }).replace(/=\r?\n/g, '');
+    }
+    
+    // Encoding padrão - retorna conteúdo original
+    return content;
   }
 
   /**

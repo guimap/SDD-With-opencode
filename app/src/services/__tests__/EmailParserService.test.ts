@@ -70,15 +70,14 @@ ZW5kb2JqCg==
       expect(attachment.filename).toBe('document.pdf');
       expect(attachment.mimeType).toBe('application/pdf');
       expect(attachment.size).toBeGreaterThan(0);
-      // O conteúdo do PDF no teste é base64 que começa com JVBER (PDF em base64)
-      // Após decode, seria %PDF-, mas como está em base64, isValidPdf será false
-      // Isso é esperado para este teste
-      expect(attachment.isValidPdf).toBe(false);
+      // O conteúdo do PDF está em base64 e agora é decodificado corretamente
+      // Deve ser detectado como PDF válido pois começa com %PDF-
+      expect(attachment.isValidPdf).toBe(true);
       expect(attachment.content).toBeDefined();
       
       expect(result.metadata.attachmentCount).toBe(1);
-      // O conteúdo do PDF está em base64, então não será detectado como PDF válido
-      expect(result.metadata.pdfCount).toBe(0);
+      // O conteúdo do PDF é decodificado, então será detectado como PDF válido
+      expect(result.metadata.pdfCount).toBe(1);
       expect(result.metadata.totalAttachments).toBe(1);
     });
 
