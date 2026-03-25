@@ -213,6 +213,69 @@ Hello world`;
     });
   });
 
+  describe('validateSize with environment configuration', () => {
+    const originalEnv = process.env;
+
+    beforeEach(() => {
+      jest.resetModules();
+      process.env = { ...originalEnv };
+      delete process.env.MAX_ATTACHMENT_SIZE_MB;
+    });
+
+    afterEach(() => {
+      process.env = originalEnv;
+    });
+
+    it('should use default 10MB when no config provided', () => {
+      const smallEmail = 'A'.repeat(5 * 1024 * 1024); // 5MB
+      expect(() => {
+        EmailParserService.validateSize(smallEmail);
+      }).not.toThrow();
+
+      const largeEmail = 'A'.repeat(11 * 1024 * 1024); // 11MB
+      expect(() => {
+        EmailParserService.validateSize(largeEmail);
+      }).toThrow(/excede limite de 10MB/);
+    });
+
+    it('should use MAX_ATTACHMENT_SIZE_MB from environment', () => {
+      process.env.MAX_ATTACHMENT_SIZE_MB = '5';
+      
+      const validEmail = 'A'.repeat(3 * 1024 * 1024); // 3MB
+      expect(() => {
+        EmailParserService.validateSize(validEmail);
+      }).not.toThrow();
+      
+      const invalidEmail = 'A'.repeat(6 * 1024 * 1024); // 6MB
+      expect(() => {
+        EmailParserService.validateSize(invalidEmail);
+      }).toThrow(/excede limite de 5MB/);
+    });
+
+    it('should use parameter over environment variable', () => {
+      process.env.MAX_ATTACHMENT_SIZE_MB = '5';
+      
+      const email = 'A'.repeat(8 * 1024 * 1024); // 8MB
+      expect(() => {
+        EmailParserService.validateSize(email, 15); // explicit 15MB limit
+      }).not.toThrow();
+    });
+
+    it('should handle invalid environment variable gracefully', () => {
+      process.env.MAX_ATTACHMENT_SIZE_MB = 'invalid';
+      
+      const email = 'A'.repeat(8 * 1024 * 1024); // 8MB
+      expect(() => {
+        EmailParserService.validateSize(email); // should default to 10MB
+      }).not.toThrow();
+      
+      const largeEmail = 'A'.repeat(11 * 1024 * 1024); // 11MB
+      expect(() => {
+        EmailParserService.validateSize(largeEmail); // should default to 10MB
+      }).toThrow(/excede limite de 10MB/);
+    });
+  });
+
   describe('validateSize', () => {
     it('should accept email under size limit', () => {
       const smallEmail = 'A'.repeat(5 * 1024 * 1024); // 5MB
