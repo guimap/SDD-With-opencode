@@ -1,8 +1,12 @@
 From: sender@example.com
 To: receiver@example.com
-Subject: Test Email - Tratamento de Erros
-Date: Wed, 25 Mar 2026 10:00:00 -0300
+Subject: Test Simple Email
+Date: Mon, 25 Mar 2026 10:00:00 +0000
 Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
 
-Este é um email de teste simples para validar o tratamento de erros do CLI handler.
-O sistema deve processar este email corretamente e exibir JSON formatado.
+This is a simple email body with plain text.
+It contains multiple lines of text.
+
+Best regards,
+Test Sender
