@@ -171,7 +171,7 @@ describe('EmailProcessorService', () => {
     });
   });
 
-  describe('processEmailSync()', () => {
+  describe('processEmail()', () => {
     it('deve processar email de forma síncrona', () => {
       // Arrange
       const mimeContent = 'From: test@example.com\r\nSubject: Test\r\n\r\nBody';
@@ -192,7 +192,7 @@ describe('EmailProcessorService', () => {
       (EmailParserService.parseWithValidation as jest.Mock).mockReturnValue(mockEmail);
 
       // Act
-      const result = EmailProcessorService.processEmailSync(mimeContent);
+      const result = EmailProcessorService.processEmail(mimeContent);
 
       // Assert
       expect(result.success).toBe(true);
@@ -209,7 +209,7 @@ describe('EmailProcessorService', () => {
       });
 
       // Act
-      const result = EmailProcessorService.processEmailSync(mimeContent);
+      const result = EmailProcessorService.processEmail(mimeContent);
 
       // Assert
       expect(result.success).toBe(false);
@@ -394,11 +394,11 @@ describe('EmailProcessorService', () => {
       // Assert
       expect(result.success).toBe(true);
       expect(result.email).toEqual(mockEmail);
-      expect(result.attachmentSaveResults).toBeDefined();
-      expect(result.attachmentSaveResults).toHaveLength(1);
-      expect(result.attachmentSaveResults![0].success).toBe(true);
-      expect(result.attachmentSaveResults![0].filename).toBe('document.pdf');
-      expect(result.attachmentSaveResults![0].savedPath).toBe('/mock/saved/path/document.pdf');
+      expect(result.attachmentSaveResult).toBeDefined();
+      expect(result.attachmentSaveResult).toHaveLength(1);
+      expect(result.attachmentSaveResult![0].success).toBe(true);
+      expect(result.attachmentSaveResult![0].filename).toBe('document.pdf');
+      expect(result.attachmentSaveResult![0].savedPath).toBe('/mock/saved/path/document.pdf');
       expect(AttachmentStorageFactory.validateConfiguration).toHaveBeenCalled();
     });
 
@@ -495,8 +495,8 @@ describe('EmailProcessorService', () => {
 
       // Assert
       expect(result.success).toBe(true);
-      expect(result.attachmentSaveResults).toBeDefined();
-      expect(result.attachmentSaveResults).toHaveLength(0); // No PDFs to save
+      expect(result.attachmentSaveResult).toBeDefined();
+      expect(result.attachmentSaveResult).toHaveLength(0); // No PDFs to save
     });
 
     it('should skip invalid PDF attachments from saving', async () => {
@@ -549,8 +549,8 @@ describe('EmailProcessorService', () => {
 
       // Assert
       expect(result.success).toBe(true);
-      expect(result.attachmentSaveResults).toBeDefined();
-      expect(result.attachmentSaveResults).toHaveLength(0); // No valid PDFs to save
+      expect(result.attachmentSaveResult).toBeDefined();
+      expect(result.attachmentSaveResult).toHaveLength(0); // No valid PDFs to save
     });
   });
 });
