@@ -33,7 +33,10 @@ export interface EmailProcessingResult {
  */
 export class EmailProcessorService {
   /**
-   * Processa um arquivo MIME completo
+   * Processa um arquivo MIME completo com salvamento de attachments
+   * 
+   * Esta versão inclui a etapa de salvamento após validação de PDFs.
+   * Propaga exceções de falha de salvamento para interromper a pipeline.
    * 
    * @param mimeContent - Conteúdo do arquivo MIME
    * @param maxSizeMB - Limite de tamanho opcional em MB (usa configuração se não especificado)
@@ -76,7 +79,17 @@ export class EmailProcessorService {
         processingTime
       };
     } catch (error) {
-      // Tratamento de exceções conforme spec
+      // Tratamento específico para exceções de salvamento
+      if (error instanceof AttachmentSaveException) {
+        return {
+          success: false,
+          error: `Erro XPTO ocorrido, DEVEMOS lidar com exceção: Falha ao salvar attachment "${error.filename}": ${error.details}`,
+          details: error.stack,
+          processingTime: Date.now() - startTime
+        };
+      }
+
+      // Tratamento de exceções conforme spec (outros tipos)
       const errorMessage = error instanceof Error ? error.message : String(error);
       
       // Se já possui o padrão da spec, mantém
