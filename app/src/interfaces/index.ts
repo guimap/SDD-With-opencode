@@ -8,3 +8,6 @@ export {
   LocalStorageConfiguration,
   S3StorageConfiguration
 } from './IAttachmentStorageStrategy';
+
+export { IPipeline } from './IPipeline';
+export { IStorageStrategy, NotDownloadPathException } from './IStorageStrategy';
