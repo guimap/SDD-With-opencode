@@ -1,4 +1,5 @@
 import { Attachment, PdfValidationDetails } from '../models/Attachment';
+import { SizeConfigUtil } from '../utils/SizeConfigUtil';
 
 /**
  * Serviço para validação básica de PDFs

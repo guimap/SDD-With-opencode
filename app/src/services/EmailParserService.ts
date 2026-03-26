@@ -4,6 +4,7 @@ import { MimeHeaderParser } from '../utils/mime-header-parser';
 import { MimeBodyExtractor } from '../utils/mime-body-extractor';
 import { MultipartDetector, MultipartPart } from '../utils/multipart-detector';
 import { AttachmentMetadataExtractor } from '../utils/attachment-metadata-extractor';
+import { SizeConfigUtil } from '../utils/SizeConfigUtil';
 
 /**
  * Serviço para parsing de emails MIME

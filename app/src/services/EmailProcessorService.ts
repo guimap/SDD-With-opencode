@@ -36,9 +36,10 @@ export class EmailProcessorService {
    * Processa um arquivo MIME completo
    * 
    * @param mimeContent - Conteúdo do arquivo MIME
+   * @param maxSizeMB - Limite de tamanho opcional em MB (usa configuração se não especificado)
    * @returns Resultado estruturado do processamento
    */
-  static async processEmail(mimeContent: string): Promise<EmailProcessingResult> {
+  static async processEmail(mimeContent: string, maxSizeMB?: number): Promise<EmailProcessingResult> {
     const startTime = Date.now();
 
     try {
@@ -48,8 +49,8 @@ export class EmailProcessorService {
       // 1. Parsear email com validações (tamanho, encoding)
       const email = EmailParserService.parseWithValidation(mimeContent);
 
-      // 2. Validar PDFs encontrados
-      await this.validatePdfAttachments(email);
+      // 2. Validar PDFs encontrados usando o mesmo limite de tamanho
+      await this.validatePdfAttachments(email, maxSizeMB);
 
       // 3. Salvar attachments PDF válidos
       const attachmentSaveResult = await this.saveValidAttachments(email);
@@ -113,9 +114,10 @@ export class EmailProcessorService {
    * Valida attachments PDF usando PdfValidatorService
    * 
    * @param email - Email com attachments a validar
+   * @param maxSizeMB - Limite de tamanho opcional em MB
    */
-  private static async validatePdfAttachments(email: Email): Promise<void> {
-    const validator = new PdfValidatorService();
+  private static async validatePdfAttachments(email: Email, maxSizeMB?: number): Promise<void> {
+    const validator = new PdfValidatorService(maxSizeMB);
 
     for (const attachment of email.attachments) {
       // Se é PDF, valida com serviço dedicado
