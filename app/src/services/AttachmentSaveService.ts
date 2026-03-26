@@ -1,6 +1,6 @@
 import { Attachment } from '../models/Attachment';
 import { IAttachmentStorageStrategy } from '../interfaces/IAttachmentStorageStrategy';
-import { AttachmentSaveException } from '../exceptions/AttachmentSaveException';
+import { AttachmentSaveException } from '../errors/AttachmentSaveException';
 
 /**
  * Resultado do salvamento de attachments
@@ -73,77 +73,108 @@ export class AttachmentSaveService {
 
       try {
         // Tenta salvar o attachment
-        const savedPath = await this.storageStrategy.save(attachment, true);
+        const savedPath = await this.storageStrategy.save(attachment.filename, attachment.content, true);
         
         results.push({
           attachment,
           savedPath,
           success: true
         });
+
       } catch (error) {
-        // Captura primeira falha para propagação
+        // Captura primeira falha e cria AttachmentSaveException se necessário
+        let saveException: AttachmentSaveException;
+        
         if (error instanceof AttachmentSaveException) {
-          firstFailure = error;
+          saveException = error;
+        } else if (error instanceof Error) {
+          saveException = new AttachmentSaveException(
+            `Falha ao salvar ${attachment.filename}: ${error.message}`
+          );
         } else {
-          firstFailure = new AttachmentSaveException(
-            attachment.filename,
-            error instanceof Error ? error.message : String(error)
+          saveException = new AttachmentSaveException(
+            `Falha desconhecida ao salvar ${attachment.filename}`
           );
         }
 
-        // Adiciona resultado de falha
         results.push({
           attachment,
           savedPath: '',
           success: false,
-          error: firstFailure.message
+          error: saveException.message
         });
 
-        // PROPAGAÇÃO OBRIGATÓRIA: Interrompe pipeline lançando exceção
-        // Conforme spec: "nenhum attachment adicional DEVE ser processado após a falha"
-        throw firstFailure;
+        // Armazena primeira falha
+        if (!firstFailure) {
+          firstFailure = saveException;
+        }
+
+        // PROPAGA IMEDIATAMENTE conforme especificação
+        throw saveException;
       }
     }
 
-    // Se chegou aqui, todos foram salvos com sucesso
+    // Constrói resultado consolidado
+    const totalProcessed = results.length;
+    const totalSaved = results.filter(r => r.success).length;
+
     return {
-      success: true,
+      success: totalSaved === totalProcessed && totalProcessed > 0,
       results,
-      totalProcessed: attachments.length,
-      totalSaved: results.length,
-      firstFailure: undefined,
-      errorMessage: undefined
+      totalProcessed,
+      totalSaved,
+      firstFailure,
+      errorMessage: firstFailure?.message
     };
   }
 
   /**
-   * Verifica se attachment é um PDF válido elegível para salvamento
+   * Valida se attachment é um PDF válido
    * 
-   * @param attachment - Attachment a verificar
-   * @returns true se for PDF válido
+   * @param attachment - Attachment a validar
+   * @returns true se é PDF válido
    */
   private isValidPdfAttachment(attachment: Attachment): boolean {
-    // Deve ser PDF e ter passado na validação
-    const isPdf = attachment.mimeType === 'application/pdf' || 
-                  attachment.filename.toLowerCase().endsWith('.pdf');
-    
-    return isPdf && attachment.isValidPdf === true;
+    return attachment.mimeType === 'application/pdf' && 
+           attachment.isValidPdf === true;
   }
 
   /**
-   * Conta quantos attachments são elegíveis para salvamento
+   * Valida configuração da estratégia de storage
    * 
-   * @param attachments - Lista de attachments
-   * @param onlyValid - Se deve contar apenas válidos
-   * @returns Número de attachments elegíveis
+   * @throws Error se configuração inválida
    */
-  countEligibleAttachments(attachments: Attachment[], onlyValid: boolean = true): number {
-    if (!onlyValid) {
-      return attachments.length;
-    }
+  validateConfiguration(): void {
+    this.storageStrategy.validateConfiguration();
+  }
 
-    return attachments.filter(attachment => 
-      this.isValidPdfAttachment(attachment)
-    ).length;
+  /**
+   * Salva um attachment único
+   * 
+   * @param attachment - Attachment a salvar
+   * @param allowOverwrite - Se permite sobrescrever arquivo existente
+   * @throws AttachmentSaveException se falhar
+   * @returns Caminho onde foi salvo
+   */
+  async saveSingleAttachment(attachment: Attachment, allowOverwrite: boolean = true): Promise<string> {
+    // Valida configuração antes de salvar
+    this.storageStrategy.validateConfiguration();
+
+    try {
+      return await this.storageStrategy.save(attachment.filename, attachment.content, allowOverwrite);
+    } catch (error) {
+      // Propaga como AttachmentSaveException
+      if (error instanceof AttachmentSaveException) {
+        throw error;
+      } else if (error instanceof Error) {
+        throw new AttachmentSaveException(
+          `Falha ao salvar ${attachment.filename}: ${error.message}`
+        );
+      } else {
+        throw new AttachmentSaveException(
+          `Falha desconhecida ao salvar ${attachment.filename}`
+        );
+      }
+    }
   }
 }

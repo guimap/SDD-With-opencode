@@ -1,4 +1,5 @@
-import { IStorageStrategy, NotDownloadPathException } from '../interfaces/IStorageStrategy';
+import { IAttachmentStorageStrategy } from '../interfaces/IAttachmentStorageStrategy';
+import { NotDownloadPathException } from '../interfaces/IStorageStrategy';
 import { LocalStorageStrategy } from './LocalStorageStrategy';
 import { S3StorageStrategy } from './S3StorageStrategy';
 
@@ -26,10 +27,10 @@ export class StorageStrategySelector {
    * 3. Se ambos estão definidos -> S3Strategy (precedência)
    * 4. Se nenhum está definido -> throw NotDownloadPathException
    * 
-   * @returns IStorageStrategy configurada e validada
+   * @returns IAttachmentStorageStrategy configurada e validada
    * @throws NotDownloadPathException se nenhuma configuração válida for encontrada
    */
-  static selectStrategy(): IStorageStrategy {
+  static selectStrategy(): IAttachmentStorageStrategy {
     const bucketConfig = process.env.ATTACHMENT_BUCKET;
     const dirConfig = process.env.ATTACHMENT_SAVE_DIR;
 
@@ -51,37 +52,17 @@ export class StorageStrategySelector {
   }
 
   /**
-   * Detecta o tipo de storage configurado sem criar a strategy
+   * Cria strategy baseada no tipo especificado
    * 
-   * Útil para logging ou decisões condicionais sem instanciar a strategy.
-   * 
-   * @returns StorageType detectado ou null se nenhuma configuração válida
+   * @param type Tipo de storage strategy
+   * @returns IAttachmentStorageStrategy do tipo solicitado
+   * @throws Error se tipo não é suportado
    */
-  static detectStorageType(): StorageType | null {
-    const bucketConfig = process.env.ATTACHMENT_BUCKET;
-    const dirConfig = process.env.ATTACHMENT_SAVE_DIR;
-
-    if (bucketConfig) {
-      return StorageType.S3;
+  static createStrategy(type?: StorageType): IAttachmentStorageStrategy {
+    if (!type) {
+      return this.selectStrategy();
     }
-    
-    if (dirConfig) {
-      return StorageType.LOCAL;
-    }
-    
-    return null;
-  }
 
-  /**
-   * Cria strategy específica baseada no tipo fornecido
-   * 
-   * Útil para testes ou quando o tipo de storage é conhecido antecipadamente.
-   * 
-   * @param type - Tipo de storage desejado
-   * @returns IStorageStrategy do tipo especificado
-   * @throws NotDownloadPathException se configuração necessária estiver ausente
-   */
-  static createStrategy(type: StorageType): IStorageStrategy {
     switch (type) {
       case StorageType.LOCAL:
         return new LocalStorageStrategy();
@@ -93,19 +74,64 @@ export class StorageStrategySelector {
   }
 
   /**
-   * Valida se existe pelo menos uma configuração de storage
+   * Valida se a configuração de storage está presente
    * 
-   * Útil para validação early no handler/CLI antes de processar.
-   * 
-   * @throws NotDownloadPathException se nenhuma configuração válida for encontrada
+   * @param type Tipo específico para validar (opcional)
+   * @throws NotDownloadPathException se configuração obrigatória estiver ausente
    */
-  static validateStorageConfiguration(): void {
-    const storageType = this.detectStorageType();
-    if (!storageType) {
-      throw new NotDownloadPathException(
-        'Configuração de storage ausente. ' +
-        'Configure ATTACHMENT_BUCKET para S3 ou ATTACHMENT_SAVE_DIR para storage local.'
-      );
+  static validateStorageConfiguration(type?: StorageType): void {
+    if (type) {
+      // Valida configuração para um tipo específico
+      switch (type) {
+        case StorageType.LOCAL:
+          if (!process.env.ATTACHMENT_SAVE_DIR) {
+            throw new NotDownloadPathException(
+              'ATTACHMENT_SAVE_DIR deve estar definido para Local Storage'
+            );
+          }
+          break;
+        case StorageType.S3:
+          if (!process.env.ATTACHMENT_BUCKET) {
+            throw new NotDownloadPathException(
+              'ATTACHMENT_BUCKET deve estar definido para S3 Storage'
+            );
+          }
+          break;
+        default:
+          throw new Error(`Tipo de storage não suportado: ${type}`);
+      }
+    } else {
+      // Valida se pelo menos uma configuração está presente
+      const bucketConfig = process.env.ATTACHMENT_BUCKET;
+      const dirConfig = process.env.ATTACHMENT_SAVE_DIR;
+
+      if (!bucketConfig && !dirConfig) {
+        throw new NotDownloadPathException(
+          'Nenhuma configuração de storage encontrada. ' +
+          'Configure ATTACHMENT_BUCKET para S3 ou ATTACHMENT_SAVE_DIR para storage local.'
+        );
+      }
     }
+  }
+
+  /**
+   * Determina o tipo de strategy com base na configuração atual
+   * 
+   * @returns StorageType atual ou null se nenhum configurado
+   */
+  static getCurrentType(): StorageType | null {
+    const bucketConfig = process.env.ATTACHMENT_BUCKET;
+    const dirConfig = process.env.ATTACHMENT_SAVE_DIR;
+
+    // S3 tem precedência
+    if (bucketConfig) {
+      return StorageType.S3;
+    }
+    
+    if (dirConfig) {
+      return StorageType.LOCAL;
+    }
+    
+    return null;
   }
 }

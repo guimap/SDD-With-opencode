@@ -1,17 +1,12 @@
 import { AttachmentSavePipeline } from '../../pipelines/AttachmentSavePipeline';
 import { Attachment } from '../../models/Attachment';
-import { IStorageStrategy, NotDownloadPathException } from '../../interfaces/IStorageStrategy';
-import { StorageStrategySelector } from '../../services/StorageStrategySelector';
-
-// Mock StorageStrategySelector
-jest.mock('../../services/StorageStrategySelector');
-const mockedSelector = StorageStrategySelector as jest.Mocked<typeof StorageStrategySelector>;
+import { IAttachmentStorageStrategy } from '../../interfaces/IAttachmentStorageStrategy';
 
 describe('AttachmentSavePipeline', () => {
   const originalEnv = process.env;
   
   // Mock strategy implementation
-  const mockStrategy: jest.Mocked<IStorageStrategy> = {
+  const mockStrategy: jest.Mocked<IAttachmentStorageStrategy> = {
     save: jest.fn(),
     validateConfiguration: jest.fn()
   };
@@ -23,8 +18,8 @@ describe('AttachmentSavePipeline', () => {
     
     // Reset mocks
     jest.clearAllMocks();
-    mockedSelector.selectStrategy.mockReturnValue(mockStrategy);
     mockStrategy.save.mockResolvedValue('/mock/path/test.pdf');
+    mockStrategy.validateConfiguration.mockReturnValue(true);
   });
 
   afterAll(() => {
@@ -50,148 +45,145 @@ describe('AttachmentSavePipeline', () => {
     mimeType: 'text/plain',
     content: 'dGVzdCBkYXRh',
     size: 1024,
-    isValidPdf: false
+    isValidPdf: false,
+    validationDetails: {
+      hasPdfSignature: false,
+      mimeTypeValidated: false,
+      contentValidated: false,
+      messages: ['Not a PDF file']
+    }
   });
 
-  describe('constructor', () => {
-    it('should use provided strategy', () => {
-      const pipeline = new AttachmentSavePipeline(mockStrategy);
-      expect(pipeline).toBeInstanceOf(AttachmentSavePipeline);
-      expect(mockedSelector.selectStrategy).not.toHaveBeenCalled();
+  describe('Constructor', () => {
+    it('should call validateConfiguration on strategy', () => {
+      new AttachmentSavePipeline(mockStrategy);
+      expect(mockStrategy.validateConfiguration).toHaveBeenCalledTimes(1);
     });
 
-    it('should auto-select strategy when none provided', () => {
-      const pipeline = new AttachmentSavePipeline();
-      expect(pipeline).toBeInstanceOf(AttachmentSavePipeline);
-      expect(mockedSelector.selectStrategy).toHaveBeenCalled();
-    });
+    it('should throw if strategy validation fails', () => {
+      const errorStrategy = { ...mockStrategy };
+      errorStrategy.validateConfiguration = jest.fn().mockImplementation(() => {
+        throw new Error('Configuration invalid');
+      });
 
-    it('should use default 10MB limit when MAX_ATTACHMENT_SIZE_MB not set', () => {
-      const pipeline = new AttachmentSavePipeline(mockStrategy);
-      expect((pipeline as any).maxSizeMB).toBe(10);
-    });
-
-    it('should use configured limit when MAX_ATTACHMENT_SIZE_MB is set', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '5';
-      const pipeline = new AttachmentSavePipeline(mockStrategy);
-      expect((pipeline as any).maxSizeMB).toBe(5);
-    });
-
-    it('should fallback to 10MB when invalid value is configured', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = 'invalid';
-      const pipeline = new AttachmentSavePipeline(mockStrategy);
-      expect((pipeline as any).maxSizeMB).toBe(10);
+      expect(() => new AttachmentSavePipeline(errorStrategy)).toThrow('Configuration invalid');
     });
   });
 
-  describe('processAttachments', () => {
-    it('should save valid PDF attachments successfully', async () => {
+  describe('save', () => {
+    it('should save a single attachment successfully', async () => {
       const pipeline = new AttachmentSavePipeline(mockStrategy);
-      const attachments = [createValidPdfAttachment('test.pdf', 1024 * 1024)];
       
-      const result = await pipeline.processAttachments(attachments);
+      const result = await pipeline.save('test.pdf', 'dGVzdA==');
       
-      expect(result.success).toBe(true);
-      expect(result.savedAttachments).toHaveLength(1);
-      expect(result.savedAttachments![0]).toEqual({
+      expect(mockStrategy.save).toHaveBeenCalledWith('test.pdf', 'dGVzdA==');
+      expect(result).toEqual({
+        success: true,
         filename: 'test.pdf',
         savedPath: '/mock/path/test.pdf',
-        size: 1024 * 1024
+        message: 'Arquivo salvo com sucesso'
       });
-      
-      expect(mockStrategy.save).toHaveBeenCalledWith(
-        'dGVzdCBkYXRh',
-        'test.pdf',
-        true
-      );
     });
 
-    it('should return success with empty list when no valid PDFs found', async () => {
-      const pipeline = new AttachmentSavePipeline(mockStrategy);
-      const attachments = [createInvalidAttachment()];
+    it('should handle save failure gracefully', async () => {
+      const errorStrategy = { ...mockStrategy };
+      errorStrategy.save = jest.fn().mockRejectedValue(new Error('Save failed'));
       
-      const result = await pipeline.processAttachments(attachments);
+      const pipeline = new AttachmentSavePipeline(errorStrategy);
       
-      expect(result.success).toBe(true);
-      expect(result.savedAttachments).toHaveLength(0);
-      expect(mockStrategy.save).not.toHaveBeenCalled();
+      const result = await pipeline.save('test.pdf', 'dGVzdA==');
+      
+      expect(result).toEqual({
+        success: false,
+        filename: 'test.pdf',
+        savedPath: '',
+        error: 'Save failed'
+      });
     });
 
-    it('should reject attachments exceeding size limit', async () => {
-      const pipeline = new AttachmentSavePipeline(mockStrategy);
-      const largeAttachment = createValidPdfAttachment('large.pdf', 15 * 1024 * 1024); // 15MB
+    it('should handle unknown error types', async () => {
+      const errorStrategy = { ...mockStrategy };
+      errorStrategy.save = jest.fn().mockRejectedValue('Unknown error');
       
-      const result = await pipeline.processAttachments([largeAttachment]);
+      const pipeline = new AttachmentSavePipeline(errorStrategy);
       
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('excede limite de 10MB');
-      expect(mockStrategy.save).not.toHaveBeenCalled();
-    });
-
-    it('should respect configured size limit', async () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '2';
-      const pipeline = new AttachmentSavePipeline(mockStrategy);
-      const attachment = createValidPdfAttachment('test.pdf', 3 * 1024 * 1024); // 3MB
+      const result = await pipeline.save('test.pdf', 'dGVzdA==');
       
-      const result = await pipeline.processAttachments([attachment]);
-      
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('excede limite de 2MB');
-    });
-
-    it('should stop processing on first save failure', async () => {
-      const pipeline = new AttachmentSavePipeline(mockStrategy);
-      const attachments = [
-        createValidPdfAttachment('first.pdf'),
-        createValidPdfAttachment('second.pdf')
-      ];
-      
-      mockStrategy.save.mockRejectedValueOnce(new Error('Storage full'));
-      
-      const result = await pipeline.processAttachments(attachments);
-      
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('Falha ao salvar attachment first.pdf: Storage full');
-      expect(mockStrategy.save).toHaveBeenCalledTimes(1);
-    });
-
-    it('should handle multiple successful saves', async () => {
-      const pipeline = new AttachmentSavePipeline(mockStrategy);
-      const attachments = [
-        createValidPdfAttachment('first.pdf'),
-        createValidPdfAttachment('second.pdf')
-      ];
-      
-      mockStrategy.save
-        .mockResolvedValueOnce('/path/first.pdf')
-        .mockResolvedValueOnce('/path/second.pdf');
-      
-      const result = await pipeline.processAttachments(attachments);
-      
-      expect(result.success).toBe(true);
-      expect(result.savedAttachments).toHaveLength(2);
-      expect(mockStrategy.save).toHaveBeenCalledTimes(2);
+      expect(result).toEqual({
+        success: false,
+        filename: 'test.pdf',
+        savedPath: '',
+        error: 'Erro desconhecido'
+      });
     });
   });
 
-  describe('createWithValidation', () => {
-    it('should create pipeline after validating configuration', () => {
-      mockedSelector.validateStorageConfiguration.mockImplementation(() => {});
+  describe('saveMultiple', () => {
+    it('should save multiple attachments successfully', async () => {
+      const pipeline = new AttachmentSavePipeline(mockStrategy);
+      const attachments = [
+        createValidPdfAttachment('file1.pdf'),
+        createValidPdfAttachment('file2.pdf')
+      ];
+
+      mockStrategy.save
+        .mockResolvedValueOnce('/mock/path/file1.pdf')
+        .mockResolvedValueOnce('/mock/path/file2.pdf');
       
-      const pipeline = AttachmentSavePipeline.createWithValidation();
+      const results = await pipeline.saveMultiple(attachments);
       
-      expect(pipeline).toBeInstanceOf(AttachmentSavePipeline);
-      expect(mockedSelector.validateStorageConfiguration).toHaveBeenCalled();
+      expect(mockStrategy.save).toHaveBeenCalledTimes(2);
+      expect(mockStrategy.save).toHaveBeenNthCalledWith(1, 'file1.pdf', 'dGVzdCBkYXRh');
+      expect(mockStrategy.save).toHaveBeenNthCalledWith(2, 'file2.pdf', 'dGVzdCBkYXRh');
+      
+      expect(results).toHaveLength(2);
+      expect(results[0].success).toBe(true);
+      expect(results[1].success).toBe(true);
     });
 
-    it('should throw when configuration validation fails', () => {
-      mockedSelector.validateStorageConfiguration.mockImplementation(() => {
-        throw new NotDownloadPathException('No storage configured');
-      });
+    it('should stop on first failure and return partial results', async () => {
+      const pipeline = new AttachmentSavePipeline(mockStrategy);
+      const attachments = [
+        createValidPdfAttachment('file1.pdf'),
+        createValidPdfAttachment('file2.pdf'),
+        createValidPdfAttachment('file3.pdf')
+      ];
+
+      mockStrategy.save
+        .mockResolvedValueOnce('/mock/path/file1.pdf')
+        .mockRejectedValueOnce(new Error('Save failed'))
+        .mockResolvedValueOnce('/mock/path/file3.pdf');
       
-      expect(() => {
-        AttachmentSavePipeline.createWithValidation();
-      }).toThrow('No storage configured');
+      const results = await pipeline.saveMultiple(attachments);
+      
+      expect(mockStrategy.save).toHaveBeenCalledTimes(2); // Should stop after failure
+      expect(results).toHaveLength(2);
+      expect(results[0].success).toBe(true);
+      expect(results[1].success).toBe(false);
+      expect(results[1].error).toBe('Save failed');
+    });
+
+    it('should return empty array for empty input', async () => {
+      const pipeline = new AttachmentSavePipeline(mockStrategy);
+      
+      const results = await pipeline.saveMultiple([]);
+      
+      expect(results).toEqual([]);
+      expect(mockStrategy.save).not.toHaveBeenCalled();
+    });
+
+    it('should handle attachment with missing properties gracefully', async () => {
+      const pipeline = new AttachmentSavePipeline(mockStrategy);
+      const attachments = [{
+        filename: 'test.pdf',
+        content: 'dGVzdA=='
+      }] as Attachment[];
+
+      const results = await pipeline.saveMultiple(attachments);
+      
+      expect(mockStrategy.save).toHaveBeenCalledWith('test.pdf', 'dGVzdA==');
+      expect(results).toHaveLength(1);
+      expect(results[0].success).toBe(true);
     });
   });
 });

@@ -68,13 +68,13 @@ describe('AttachmentStorageFactory', () => {
     });
   });
 
-  describe('validateStorageConfiguration', () => {
+  describe('validateConfiguration', () => {
     it('should validate successfully when Local Storage is properly configured', () => {
       // Arrange
       process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
 
       // Act & Assert
-      expect(() => AttachmentStorageFactory.validateStorageConfiguration()).not.toThrow();
+      expect(() => AttachmentStorageFactory.validateConfiguration()).not.toThrow();
     });
 
     it('should validate successfully when S3 Storage is properly configured', () => {
@@ -83,7 +83,7 @@ describe('AttachmentStorageFactory', () => {
       process.env.ATTACHMENT_BUCKET = 'my-bucket';
 
       // Act & Assert
-      expect(() => AttachmentStorageFactory.validateStorageConfiguration()).not.toThrow();
+      expect(() => AttachmentStorageFactory.validateConfiguration()).not.toThrow();
     });
 
     it('should throw NotDownloadPathException when Local Storage directory is missing', () => {
@@ -92,7 +92,7 @@ describe('AttachmentStorageFactory', () => {
       delete process.env.ATTACHMENT_BUCKET;
 
       // Act & Assert
-      expect(() => AttachmentStorageFactory.validateStorageConfiguration()).toThrow(NotDownloadPathException);
+      expect(() => AttachmentStorageFactory.validateConfiguration()).toThrow(NotDownloadPathException);
     });
 
     it('should work with S3 prefix configuration', () => {
@@ -102,7 +102,7 @@ describe('AttachmentStorageFactory', () => {
       process.env.ATTACHMENT_PREFIX = 'attachments/';
 
       // Act & Assert
-      expect(() => AttachmentStorageFactory.validateStorageConfiguration()).not.toThrow();
+      expect(() => AttachmentStorageFactory.validateConfiguration()).not.toThrow();
       
       const strategy = AttachmentStorageFactory.createStrategy();
       expect(strategy).toBeDefined();

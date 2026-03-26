@@ -1,6 +1,5 @@
-import { Attachment } from '../models/Attachment';
 import { IAttachmentStorageStrategy } from '../interfaces/IAttachmentStorageStrategy';
-import { AttachmentSaveException } from '../exceptions/AttachmentSaveException';
+import { AttachmentSaveException } from '../errors/AttachmentSaveException';
 
 /**
  * Mock da estratégia de storage para testes de propagação de exceções
@@ -31,42 +30,38 @@ export class MockAttachmentStorageStrategy implements IAttachmentStorageStrategy
     this.configurationValid = isValid;
   }
 
-  async save(attachment: Attachment, _allowOverwrite: boolean = true): Promise<string> {
-    // _allowOverwrite é aceito mas não usado no mock
+  async save(filename: string, content: string, _overwrite: boolean = true): Promise<string> {
     // Simula falha conforme configurado
     if (this.shouldFailOnSave) {
       switch (this.failureType) {
         case 'permission':
-          throw AttachmentSaveException.forPermissionError(
-            attachment.filename, 
-            'Acesso negado ao diretório de destino'
+          throw new AttachmentSaveException(
+            `Permission error saving ${filename}: Acesso negado ao diretório de destino`
           );
         case 'disk_space':
-          throw AttachmentSaveException.forDiskSpaceError(
-            attachment.filename,
-            'Espaço em disco insuficiente'
+          throw new AttachmentSaveException(
+            `Disk space error saving ${filename}: Espaço em disco insuficiente`
           );
         case 'network':
-          throw AttachmentSaveException.forNetworkError(
-            attachment.filename,
-            'Timeout de conexão com o serviço S3'
+          throw new AttachmentSaveException(
+            `Network error saving ${filename}: Timeout de conexão com o serviço S3`
           );
         default:
-          throw AttachmentSaveException.forConfigurationError(
-            attachment.filename,
-            'Erro genérico de salvamento'
+          throw new AttachmentSaveException(
+            `General error saving ${filename}: Erro genérico de salvamento`
           );
       }
     }
 
     // Simula sucesso
-    const mockPath = `mock://storage/${attachment.filename}`;
+    const mockPath = `mock://storage/${filename}`;
     return mockPath;
   }
 
-  validateConfiguration(): void {
+  validateConfiguration(): boolean {
     if (!this.configurationValid) {
       throw new Error('Configuração de storage inválida');
     }
+    return true;
   }
 }

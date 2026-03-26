@@ -16,7 +16,7 @@ describe('EmailProcessorService', () => {
     jest.clearAllMocks();
     
     // Setup default mocks for storage functionality
-    (AttachmentStorageFactory.validateStorageConfiguration as jest.Mock).mockImplementation(() => {
+    (AttachmentStorageFactory.validateConfiguration as jest.Mock).mockImplementation(() => {
       // Default: successful validation
     });
     
@@ -338,7 +338,7 @@ describe('EmailProcessorService', () => {
       jest.clearAllMocks();
       
       // Mock storage factory with specific behavior for this test suite
-      (AttachmentStorageFactory.validateStorageConfiguration as jest.Mock).mockImplementation(() => {
+      (AttachmentStorageFactory.validateConfiguration as jest.Mock).mockImplementation(() => {
         // Mock successful validation
       });
       
@@ -399,12 +399,12 @@ describe('EmailProcessorService', () => {
       expect(result.attachmentSaveResults![0].success).toBe(true);
       expect(result.attachmentSaveResults![0].filename).toBe('document.pdf');
       expect(result.attachmentSaveResults![0].savedPath).toBe('/mock/saved/path/document.pdf');
-      expect(AttachmentStorageFactory.validateStorageConfiguration).toHaveBeenCalled();
+      expect(AttachmentStorageFactory.validateConfiguration).toHaveBeenCalled();
     });
 
     it('should fail when storage configuration is invalid', async () => {
       // Arrange
-      (AttachmentStorageFactory.validateStorageConfiguration as jest.Mock).mockImplementation(() => {
+      (AttachmentStorageFactory.validateConfiguration as jest.Mock).mockImplementation(() => {
         throw new NotDownloadPathException('ATTACHMENT_SAVE_DIR not configured');
       });
 

@@ -1,18 +1,19 @@
 import { IAttachmentStorageStrategy } from '../interfaces/IAttachmentStorageStrategy';
-import { NotDownloadPathException } from '../models/NotDownloadPathException';
+import { NotDownloadPathException } from '../interfaces/IStorageStrategy';
 
 /**
  * Estratégia temporária/mock para Local Storage
  * TODO: Task 2.2 implementará LocalStorageStrategy completa
  */
 class MockLocalStorageStrategy implements IAttachmentStorageStrategy {
-  validateConfiguration(): void {
+  validateConfiguration(): boolean {
     if (!process.env.ATTACHMENT_SAVE_DIR) {
       throw new NotDownloadPathException('Variável obrigatória ATTACHMENT_SAVE_DIR não definida para Local Storage');
     }
+    return true;
   }
 
-  async save(_content: string, filename: string, _overwrite?: boolean): Promise<string> {
+  async save(filename: string, content: string, _overwrite?: boolean): Promise<string> {
     // Mock: simulação para permitir testes da pipeline
     return `/mock/local/path/${filename}`;
   }
@@ -23,13 +24,14 @@ class MockLocalStorageStrategy implements IAttachmentStorageStrategy {
  * TODO: Task 2.3 implementará S3StorageStrategy completa
  */
 class MockS3StorageStrategy implements IAttachmentStorageStrategy {
-  validateConfiguration(): void {
+  validateConfiguration(): boolean {
     if (!process.env.ATTACHMENT_BUCKET) {
       throw new NotDownloadPathException('Variável obrigatória ATTACHMENT_BUCKET não definida para S3 Storage');
     }
+    return true;
   }
 
-  async save(_content: string, filename: string, _overwrite?: boolean): Promise<string> {
+  async save(filename: string, content: string, _overwrite?: boolean): Promise<string> {
     // Mock: simulação para permitir testes da pipeline
     const bucket = process.env.ATTACHMENT_BUCKET;
     const prefix = process.env.ATTACHMENT_PREFIX || '';
@@ -58,20 +60,28 @@ export class AttachmentStorageFactory {
     if (process.env.ATTACHMENT_BUCKET) {
       return new MockS3StorageStrategy();
     }
-
-    // Se nenhuma configuração válida, lança exceção
+    
+    // Nenhuma configuração válida encontrada
     throw new NotDownloadPathException(
-      'Nenhuma estratégia de storage configurada. Defina ATTACHMENT_SAVE_DIR para Local Storage ou ATTACHMENT_BUCKET para S3 Storage.'
+      'Nenhuma configuração de storage válida encontrada. ' +
+      'Configure ATTACHMENT_SAVE_DIR (local) ou ATTACHMENT_BUCKET (S3).'
     );
   }
 
   /**
-   * Valida configurações de storage no início da execução
+   * Valida se configuração de storage está presente
    * 
    * @throws NotDownloadPathException se configuração inválida
    */
-  static validateStorageConfiguration(): void {
-    // Tenta criar estratégia para validar configuração
-    this.createStrategy().validateConfiguration();
+  static validateConfiguration(): void {
+    const hasLocalConfig = Boolean(process.env.ATTACHMENT_SAVE_DIR);
+    const hasS3Config = Boolean(process.env.ATTACHMENT_BUCKET);
+    
+    if (!hasLocalConfig && !hasS3Config) {
+      throw new NotDownloadPathException(
+        'Configuração de storage ausente. ' +
+        'Configure ATTACHMENT_SAVE_DIR (local) ou ATTACHMENT_BUCKET (S3).'
+      );
+    }
   }
 }

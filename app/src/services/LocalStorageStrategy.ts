@@ -11,19 +11,20 @@ export class LocalStorageStrategy implements IAttachmentStorageStrategy {
 
   constructor() {
     this.saveDir = process.env.ATTACHMENT_SAVE_DIR || '';
-    this.validateConfig();
   }
 
   /**
    * Valida se a configuração do storage está presente
+   * @returns true se válida
    * @throws NotDownloadPathException se ATTACHMENT_SAVE_DIR não estiver definida
    */
-  validateConfig(): void {
+  validateConfiguration(): boolean {
     if (!this.saveDir) {
       throw new NotDownloadPathException(
         'ATTACHMENT_SAVE_DIR environment variable is required for Local storage strategy'
       );
     }
+    return true;
   }
 
   /**
@@ -61,24 +62,19 @@ export class LocalStorageStrategy implements IAttachmentStorageStrategy {
 
   /**
    * Sanitiza o nome do arquivo para evitar path traversal e caracteres problemáticos
-   * @param filename Nome original do arquivo
-   * @returns Nome sanitizado
    */
   private sanitizeFilename(filename: string): string {
-    // Remover path separators e caracteres problemáticos
     let sanitized = filename
-      .replace(/[/\\]+/g, '_')          // Substituir / e \ por _
-      .replace(/[<>:"|?*]/g, '_')       // Substituir caracteres problemáticos do Windows
-      .replace(/\.\.+/g, '_')           // Substituir .. por _
-      .replace(/^\.+/, '_')             // Substituir . no início por _
+      .replace(/[/\\]+/g, '_')          
+      .replace(/[<>:"|?*]/g, '_')       
+      .replace(/\.\.+/g, '_')           
+      .replace(/^\.+/, '_')             
       .trim();
 
-    // Garantir que o nome não fique vazio
     if (!sanitized || sanitized === '.' || sanitized === '..' || sanitized === '_') {
       sanitized = 'attachment_' + Date.now();
     }
 
-    // Limitar o tamanho do nome do arquivo (255 é o limite comum em muitos filesystems)
     if (sanitized.length > 255) {
       const extension = path.extname(sanitized);
       const basename = path.basename(sanitized, extension);
@@ -90,7 +86,6 @@ export class LocalStorageStrategy implements IAttachmentStorageStrategy {
 
   /**
    * Garantir que o diretório de destino existe
-   * @throws AttachmentSaveException se não conseguir criar o diretório
    */
   private async ensureDirectoryExists(): Promise<void> {
     try {

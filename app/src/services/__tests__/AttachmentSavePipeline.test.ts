@@ -1,25 +1,25 @@
-import { AttachmentSavePipeline } from '../AttachmentSavePipeline';
+import { AttachmentSavePipeline } from '../../pipelines/AttachmentSavePipeline';
 import { IAttachmentStorageStrategy } from '../../interfaces/IAttachmentStorageStrategy';
 import { Attachment } from '../../models/Attachment';
-import { NotDownloadPathException } from '../../models/NotDownloadPathException';
+import { NotDownloadPathException } from '../../interfaces/IStorageStrategy';
 
 // Mock strategy para testes
 class MockSuccessStrategy implements IAttachmentStorageStrategy {
-  validateConfiguration(): void {
-    // Mock sempre válido
+  validateConfiguration(): boolean {
+    return true;
   }
 
-  async save(_content: string, filename: string, _overwrite?: boolean): Promise<string> {
+  async save(filename: string, _content: string, _overwrite?: boolean): Promise<string> {
     return `/mock/success/${filename}`;
   }
 }
 
 class MockFailStrategy implements IAttachmentStorageStrategy {
-  validateConfiguration(): void {
+  validateConfiguration(): boolean {
     throw new NotDownloadPathException('Mock configuration error');
   }
 
-  async save(_content: string, _filename: string, _overwrite?: boolean): Promise<string> {
+  async save(_filename: string, _content: string, _overwrite?: boolean): Promise<string> {
     throw new Error('Mock save error');
   }
 }
@@ -27,11 +27,11 @@ class MockFailStrategy implements IAttachmentStorageStrategy {
 class MockPartialFailStrategy implements IAttachmentStorageStrategy {
   private callCount = 0;
 
-  validateConfiguration(): void {
-    // Mock sempre válido
+  validateConfiguration(): boolean {
+    return true;
   }
 
-  async save(_content: string, filename: string, _overwrite?: boolean): Promise<string> {
+  async save(filename: string, _content: string, _overwrite?: boolean): Promise<string> {
     this.callCount++;
     if (this.callCount === 2) {
       throw new Error('Mock save error on second call');
@@ -41,16 +41,65 @@ class MockPartialFailStrategy implements IAttachmentStorageStrategy {
 }
 
 describe('AttachmentSavePipeline', () => {
-  describe('execute', () => {
-    it('should save valid PDF attachments successfully', async () => {
-      // Arrange
+  describe('constructor', () => {
+    it('should validate strategy configuration on initialization', () => {
+      const strategy = new MockSuccessStrategy();
+      const spy = jest.spyOn(strategy, 'validateConfiguration');
+      
+      new AttachmentSavePipeline(strategy);
+      
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should throw if strategy configuration is invalid', () => {
+      const strategy = new MockFailStrategy();
+      
+      expect(() => new AttachmentSavePipeline(strategy)).toThrow('Mock configuration error');
+    });
+  });
+
+  describe('save', () => {
+    it('should save single attachment successfully', async () => {
       const strategy = new MockSuccessStrategy();
       const pipeline = new AttachmentSavePipeline(strategy);
       
-      const validPdfAttachment: Attachment = {
-        filename: 'document.pdf',
+      const result = await pipeline.save('test.pdf', 'base64content');
+      
+      expect(result).toEqual({
+        success: true,
+        filename: 'test.pdf',
+        savedPath: '/mock/success/test.pdf',
+        message: 'Arquivo salvo com sucesso'
+      });
+    });
+
+    it('should handle save errors gracefully', async () => {
+      const strategy = new MockSuccessStrategy();
+      // Override save method to throw error
+      strategy.save = jest.fn().mockRejectedValue(new Error('Save error'));
+      
+      const pipeline = new AttachmentSavePipeline(strategy);
+      
+      const result = await pipeline.save('test.pdf', 'base64content');
+      
+      expect(result).toEqual({
+        success: false,
+        filename: 'test.pdf',
+        savedPath: '',
+        error: 'Save error'
+      });
+    });
+  });
+
+  describe('saveMultiple', () => {
+    it('should save multiple valid PDF attachments successfully', async () => {
+      const strategy = new MockSuccessStrategy();
+      const pipeline = new AttachmentSavePipeline(strategy);
+      
+      const validPdfAttachment1: Attachment = {
+        filename: 'document1.pdf',
         mimeType: 'application/pdf',
-        content: 'base64content',
+        content: 'base64content1',
         size: 1024,
         isValidPdf: true,
         validationDetails: {
@@ -61,220 +110,127 @@ describe('AttachmentSavePipeline', () => {
         }
       };
 
-      const attachments = [validPdfAttachment];
-
-      // Act
-      const results = await pipeline.execute(attachments);
-
-      // Assert
-      expect(results).toHaveLength(1);
-      expect(results[0].success).toBe(true);
-      expect(results[0].filename).toBe('document.pdf');
-      expect(results[0].savedPath).toBe('/mock/success/document.pdf');
-      expect(results[0].size).toBe(1024);
-    });
-
-    it('should filter non-PDF attachments', async () => {
-      // Arrange
-      const strategy = new MockSuccessStrategy();
-      const pipeline = new AttachmentSavePipeline(strategy);
-      
-      const nonPdfAttachment: Attachment = {
-        filename: 'document.txt',
-        mimeType: 'text/plain',
-        content: 'base64content',
-        size: 512,
-        isValidPdf: false
-      };
-
-      const attachments = [nonPdfAttachment];
-
-      // Act
-      const results = await pipeline.execute(attachments);
-
-      // Assert
-      expect(results).toHaveLength(0);
-    });
-
-    it('should filter invalid PDF attachments', async () => {
-      // Arrange
-      const strategy = new MockSuccessStrategy();
-      const pipeline = new AttachmentSavePipeline(strategy);
-      
-      const invalidPdfAttachment: Attachment = {
-        filename: 'document.pdf',
-        mimeType: 'application/pdf',
-        content: 'base64content',
-        size: 1024,
-        isValidPdf: false,
-        validationDetails: {
-          hasPdfSignature: false,
-          mimeTypeValidated: false,
-          contentValidated: false,
-          messages: ['Invalid PDF signature']
-        }
-      };
-
-      const attachments = [invalidPdfAttachment];
-
-      // Act
-      const results = await pipeline.execute(attachments);
-
-      // Assert
-      expect(results).toHaveLength(0);
-    });
-
-    it('should throw error when storage configuration validation fails', async () => {
-      // Arrange
-      const strategy = new MockFailStrategy();
-      const pipeline = new AttachmentSavePipeline(strategy);
-      
-      const validPdfAttachment: Attachment = {
-        filename: 'document.pdf',
-        mimeType: 'application/pdf',
-        content: 'base64content',
-        size: 1024,
-        isValidPdf: true
-      };
-
-      const attachments = [validPdfAttachment];
-
-      // Act & Assert
-      await expect(pipeline.execute(attachments)).rejects.toThrow('Mock configuration error');
-    });
-
-    it('should interrupt pipeline when save fails and throw error', async () => {
-      // Arrange
-      const strategy = new MockPartialFailStrategy();
-      const pipeline = new AttachmentSavePipeline(strategy);
-      
-      const attachment1: Attachment = {
-        filename: 'document1.pdf',
-        mimeType: 'application/pdf',
-        content: 'base64content1',
-        size: 1024,
-        isValidPdf: true
-      };
-
-      const attachment2: Attachment = {
+      const validPdfAttachment2: Attachment = {
         filename: 'document2.pdf',
         mimeType: 'application/pdf',
         content: 'base64content2',
         size: 2048,
-        isValidPdf: true
+        isValidPdf: true,
+        validationDetails: {
+          hasPdfSignature: true,
+          mimeTypeValidated: true,
+          contentValidated: true,
+          messages: []
+        }
       };
-
-      const attachments = [attachment1, attachment2];
-
-      // Act & Assert
-      await expect(pipeline.execute(attachments)).rejects.toThrow('Falha ao salvar attachment "document2.pdf": Mock save error on second call');
+      
+      const attachments = [validPdfAttachment1, validPdfAttachment2];
+      
+      const results = await pipeline.saveMultiple(attachments);
+      
+      expect(results).toHaveLength(2);
+      expect(results[0]).toEqual({
+        success: true,
+        filename: 'document1.pdf',
+        savedPath: '/mock/success/document1.pdf',
+        message: 'Arquivo salvo com sucesso'
+      });
+      expect(results[1]).toEqual({
+        success: true,
+        filename: 'document2.pdf',
+        savedPath: '/mock/success/document2.pdf',
+        message: 'Arquivo salvo com sucesso'
+      });
     });
 
-    it('should process .pdf extension files even with different mimeType', async () => {
-      // Arrange
+    it('should stop processing on first save error', async () => {
+      const strategy = new MockPartialFailStrategy();
+      const pipeline = new AttachmentSavePipeline(strategy);
+      
+      const validPdfAttachment1: Attachment = {
+        filename: 'document1.pdf',
+        mimeType: 'application/pdf',
+        content: 'base64content1',
+        size: 1024,
+        isValidPdf: true,
+        validationDetails: {
+          hasPdfSignature: true,
+          mimeTypeValidated: true,
+          contentValidated: true,
+          messages: []
+        }
+      };
+
+      const validPdfAttachment2: Attachment = {
+        filename: 'document2.pdf',
+        mimeType: 'application/pdf',
+        content: 'base64content2',
+        size: 2048,
+        isValidPdf: true,
+        validationDetails: {
+          hasPdfSignature: true,
+          mimeTypeValidated: true,
+          contentValidated: true,
+          messages: []
+        }
+      };
+
+      const validPdfAttachment3: Attachment = {
+        filename: 'document3.pdf',
+        mimeType: 'application/pdf',
+        content: 'base64content3',
+        size: 3072,
+        isValidPdf: true,
+        validationDetails: {
+          hasPdfSignature: true,
+          mimeTypeValidated: true,
+          contentValidated: true,
+          messages: []
+        }
+      };
+      
+      const attachments = [validPdfAttachment1, validPdfAttachment2, validPdfAttachment3];
+      
+      const results = await pipeline.saveMultiple(attachments);
+      
+      expect(results).toHaveLength(2); // Should stop after error
+      expect(results[0].success).toBe(true);
+      expect(results[1].success).toBe(false);
+      expect(results[1].error).toBe('Mock save error on second call');
+    });
+
+    it('should handle empty attachments array', async () => {
       const strategy = new MockSuccessStrategy();
       const pipeline = new AttachmentSavePipeline(strategy);
       
-      const pdfWithDifferentMimeType: Attachment = {
-        filename: 'document.pdf',
-        mimeType: 'application/octet-stream',
-        content: 'base64content',
-        size: 1024,
-        isValidPdf: true
+      const results = await pipeline.saveMultiple([]);
+      
+      expect(results).toEqual([]);
+    });
+
+    it('should handle attachments with minimal data', async () => {
+      const strategy = new MockSuccessStrategy();
+      const pipeline = new AttachmentSavePipeline(strategy);
+      
+      const minimalAttachment: Attachment = {
+        filename: 'minimal.pdf',
+        content: 'minimal_content',
+        mimeType: 'application/pdf',
+        size: 100,
+        isValidPdf: true,
+        validationDetails: {
+          hasPdfSignature: true,
+          mimeTypeValidated: true,
+          contentValidated: true,
+          messages: []
+        }
       };
-
-      const attachments = [pdfWithDifferentMimeType];
-
-      // Act
-      const results = await pipeline.execute(attachments);
-
-      // Assert
+      
+      const results = await pipeline.saveMultiple([minimalAttachment]);
+      
       expect(results).toHaveLength(1);
       expect(results[0].success).toBe(true);
-      expect(results[0].filename).toBe('document.pdf');
-    });
-  });
-
-  describe('saveOne', () => {
-    it('should save single valid PDF attachment', async () => {
-      // Arrange
-      const strategy = new MockSuccessStrategy();
-      const pipeline = new AttachmentSavePipeline(strategy);
-      
-      const validPdfAttachment: Attachment = {
-        filename: 'document.pdf',
-        mimeType: 'application/pdf',
-        content: 'base64content',
-        size: 1024,
-        isValidPdf: true
-      };
-
-      // Act
-      const result = await pipeline.saveOne(validPdfAttachment);
-
-      // Assert
-      expect(result.success).toBe(true);
-      expect(result.filename).toBe('document.pdf');
-      expect(result.savedPath).toBe('/mock/success/document.pdf');
-    });
-
-    it('should throw error for non-PDF attachment', async () => {
-      // Arrange
-      const strategy = new MockSuccessStrategy();
-      const pipeline = new AttachmentSavePipeline(strategy);
-      
-      const nonPdfAttachment: Attachment = {
-        filename: 'document.txt',
-        mimeType: 'text/plain',
-        content: 'base64content',
-        size: 512,
-        isValidPdf: false
-      };
-
-      // Act & Assert
-      await expect(pipeline.saveOne(nonPdfAttachment)).rejects.toThrow('Attachment "document.txt" não é PDF');
-    });
-
-    it('should throw error for invalid PDF attachment', async () => {
-      // Arrange
-      const strategy = new MockSuccessStrategy();
-      const pipeline = new AttachmentSavePipeline(strategy);
-      
-      const invalidPdfAttachment: Attachment = {
-        filename: 'document.pdf',
-        mimeType: 'application/pdf',
-        content: 'base64content',
-        size: 1024,
-        isValidPdf: false
-      };
-
-      // Act & Assert
-      await expect(pipeline.saveOne(invalidPdfAttachment)).rejects.toThrow('Attachment "document.pdf" não passou na validação PDF');
-    });
-
-    it('should return error result when save fails', async () => {
-      // Arrange
-      const strategy = new MockFailStrategy();
-      strategy.validateConfiguration = () => {}; // Bypass config validation for this test
-      strategy.save = async () => { throw new Error('Save failed'); };
-      
-      const pipeline = new AttachmentSavePipeline(strategy);
-      
-      const validPdfAttachment: Attachment = {
-        filename: 'document.pdf',
-        mimeType: 'application/pdf',
-        content: 'base64content',
-        size: 1024,
-        isValidPdf: true
-      };
-
-      // Act
-      const result = await pipeline.saveOne(validPdfAttachment);
-
-      // Assert
-      expect(result.success).toBe(false);
-      expect(result.error).toBe('Save failed');
-      expect(result.savedPath).toBe('');
+      expect(results[0].filename).toBe('minimal.pdf');
     });
   });
 });

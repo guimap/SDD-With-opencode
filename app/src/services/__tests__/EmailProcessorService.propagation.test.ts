@@ -49,7 +49,7 @@ Tm90IGEgcmVhbCBQREYgZmlsZQ==
       mockStorage.simulateFailure(true, 'permission');
 
       // Act & Assert: Deve lançar exceção propagada
-      const result = await EmailProcessorService.processEmailWithSave(
+      const result = await EmailProcessorService.processEmail(
         mimeWithValidPdf, 
         mockStorage
       );
@@ -67,7 +67,7 @@ Tm90IGEgcmVhbCBQREYgZmlsZQ==
       mockStorage.simulateFailure(true, 'disk_space');
 
       // Act
-      const result = await EmailProcessorService.processEmailWithSave(
+      const result = await EmailProcessorService.processEmail(
         mimeWithValidPdf, 
         mockStorage
       );
@@ -83,7 +83,7 @@ Tm90IGEgcmVhbCBQREYgZmlsZQ==
       mockStorage.simulateFailure(true, 'network');
 
       // Act
-      const result = await EmailProcessorService.processEmailWithSave(
+      const result = await EmailProcessorService.processEmail(
         mimeWithValidPdf, 
         mockStorage
       );
@@ -99,7 +99,7 @@ Tm90IGEgcmVhbCBQREYgZmlsZQ==
       mockStorage.simulateFailure(false);
 
       // Act
-      const result = await EmailProcessorService.processEmailWithSave(
+      const result = await EmailProcessorService.processEmail(
         mimeWithValidPdf, 
         mockStorage
       );
@@ -116,7 +116,7 @@ Tm90IGEgcmVhbCBQREYgZmlsZQ==
       mockStorage.simulateFailure(true, 'permission');
 
       // Act: Processa email com PDF inválido (não deve chamar storage)
-      const result = await EmailProcessorService.processEmailWithSave(
+      const result = await EmailProcessorService.processEmail(
         mimeWithInvalidPdf, 
         mockStorage
       );
@@ -131,7 +131,7 @@ Tm90IGEgcmVhbCBQREYgZmlsZQ==
       mockStorage.setConfigurationValid(false);
 
       // Act
-      const result = await EmailProcessorService.processEmailWithSave(
+      const result = await EmailProcessorService.processEmail(
         mimeWithValidPdf, 
         mockStorage
       );
@@ -170,7 +170,7 @@ Tm90IGEgcmVhbCBQREYgZmlsZQ==
       mockStorage.simulateFailure(true, 'general');
 
       // Act
-      const result = await EmailProcessorService.processEmailWithSave(
+      const result = await EmailProcessorService.processEmail(
         mimeWithValidPdf, 
         mockStorage
       );
@@ -186,7 +186,7 @@ Tm90IGEgcmVhbCBQREYgZmlsZQ==
       mockStorage.simulateFailure(true, 'permission');
 
       // Act
-      const result = await EmailProcessorService.processEmailWithSave(
+      const result = await EmailProcessorService.processEmail(
         mimeWithValidPdf, 
         mockStorage
       );
