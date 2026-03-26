@@ -26,7 +26,7 @@ export interface EmailProcessingResult {
  * 
  * Orquestra EmailParserService, PdfValidatorService e AttachmentSavePipeline para:
  * - Validar tamanho e encoding do arquivo
- * - Parsear email MIME
+ * - Parsear email MIME  
  * - Validar attachments PDF
  * - Salvar attachments PDF válidos
  * - Retornar resultado estruturado
@@ -42,6 +42,9 @@ export class EmailProcessorService {
     const startTime = Date.now();
 
     try {
+      // 0. Validar configuração de storage no início (conforme spec)
+      AttachmentStorageFactory.validateStorageConfiguration();
+
       // 1. Parsear email com validações (tamanho, encoding)
       const email = EmailParserService.parseWithValidation(mimeContent);
 
@@ -89,6 +92,23 @@ export class EmailProcessorService {
     }
   }
 
+  /**
+   * Salva attachments válidos usando o pipeline de salvamento
+   * 
+   * @param email - Email com attachments validados
+   * @returns Array com resultados do salvamento
+   */
+  private static async saveValidAttachments(email: Email): Promise<AttachmentSaveResult[]> {
+    // Cria estratégia de storage configurada
+    const storageStrategy = AttachmentStorageFactory.createStrategy();
+    
+    // Cria pipeline de salvamento
+    const savePipeline = new AttachmentSavePipeline(storageStrategy);
+    
+    // Executa pipeline (lança exceção se falhar)
+    return await savePipeline.execute(email.attachments);
+  }
+  
   /**
    * Valida attachments PDF usando PdfValidatorService
    * 

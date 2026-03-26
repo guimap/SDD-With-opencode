@@ -1,16 +1,31 @@
 import { EmailProcessorService } from '../EmailProcessorService';
 import { EmailParserService } from '../EmailParserService';
 import { PdfValidatorService } from '../PdfValidatorService';
+import { AttachmentStorageFactory } from '../AttachmentStorageFactory';
 import { Email } from '../../models/Email';
+import { NotDownloadPathException } from '../../models/NotDownloadPathException';
 
 // Mock dos serviços dependentes
 jest.mock('../EmailParserService');
 jest.mock('../PdfValidatorService');
+jest.mock('../AttachmentStorageFactory');
 jest.mock('fs/promises');
 
 describe('EmailProcessorService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    
+    // Setup default mocks for storage functionality
+    (AttachmentStorageFactory.validateStorageConfiguration as jest.Mock).mockImplementation(() => {
+      // Default: successful validation
+    });
+    
+    const defaultMockStrategy = {
+      validateConfiguration: jest.fn(),
+      save: jest.fn().mockResolvedValue('/mock/default/path/file.pdf')
+    };
+    
+    (AttachmentStorageFactory.createStrategy as jest.Mock).mockReturnValue(defaultMockStrategy);
   });
 
   describe('processEmail()', () => {
@@ -307,6 +322,235 @@ describe('EmailProcessorService', () => {
       // Assert
       expect(result.success).toBe(false);
       expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
+    });
+  });
+
+  describe('processEmail() with attachment save pipeline', () => {
+    // Backup original environment variables
+    const originalEnv = process.env;
+
+    beforeEach(() => {
+      // Setup environment for storage tests
+      process.env = { ...originalEnv };
+      process.env.ATTACHMENT_SAVE_DIR = '/tmp/test-attachments';
+      
+      // Clear all existing mocks
+      jest.clearAllMocks();
+      
+      // Mock storage factory with specific behavior for this test suite
+      (AttachmentStorageFactory.validateStorageConfiguration as jest.Mock).mockImplementation(() => {
+        // Mock successful validation
+      });
+      
+      const mockStrategy = {
+        validateConfiguration: jest.fn(),
+        save: jest.fn().mockResolvedValue('/mock/saved/path/document.pdf')
+      };
+      
+      (AttachmentStorageFactory.createStrategy as jest.Mock).mockReturnValue(mockStrategy);
+    });
+
+    afterAll(() => {
+      // Restore original environment
+      process.env = originalEnv;
+    });
+
+    it('should save valid PDF attachments and include save results', async () => {
+      // Arrange
+      const mimeContent = 'From: test@example.com\r\nSubject: Test\r\n\r\nBody with PDF';
+      
+      const mockEmail: Email = {
+        headers: { from: 'test@example.com', to: 'dest@example.com', subject: 'Test' },
+        body: 'Body',
+        attachments: [
+          {
+            filename: 'document.pdf',
+            mimeType: 'application/pdf',
+            content: 'base64content',
+            size: 1024,
+            isValidPdf: true,
+            validationDetails: {
+              hasPdfSignature: true,
+              mimeTypeValidated: true,
+              contentValidated: true,
+              messages: []
+            }
+          }
+        ],
+        metadata: {
+          size: mimeContent.length,
+          attachmentCount: 1,
+          pdfCount: 1,
+          processedAt: new Date(),
+          processingTimeMs: 50
+        }
+      };
+
+      (EmailParserService.parseWithValidation as jest.Mock).mockReturnValue(mockEmail);
+
+      // Act
+      const result = await EmailProcessorService.processEmail(mimeContent);
+
+      // Assert
+      expect(result.success).toBe(true);
+      expect(result.email).toEqual(mockEmail);
+      expect(result.attachmentSaveResults).toBeDefined();
+      expect(result.attachmentSaveResults).toHaveLength(1);
+      expect(result.attachmentSaveResults![0].success).toBe(true);
+      expect(result.attachmentSaveResults![0].filename).toBe('document.pdf');
+      expect(result.attachmentSaveResults![0].savedPath).toBe('/mock/saved/path/document.pdf');
+      expect(AttachmentStorageFactory.validateStorageConfiguration).toHaveBeenCalled();
+    });
+
+    it('should fail when storage configuration is invalid', async () => {
+      // Arrange
+      (AttachmentStorageFactory.validateStorageConfiguration as jest.Mock).mockImplementation(() => {
+        throw new NotDownloadPathException('ATTACHMENT_SAVE_DIR not configured');
+      });
+
+      const mimeContent = 'From: test@example.com\r\nSubject: Test\r\n\r\nBody';
+
+      // Act
+      const result = await EmailProcessorService.processEmail(mimeContent);
+
+      // Assert
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
+      expect(result.error).toContain('ATTACHMENT_SAVE_DIR not configured');
+    });
+
+    it('should fail when attachment save pipeline throws error', async () => {
+      // Arrange
+      const mimeContent = 'From: test@example.com\r\nSubject: Test\r\n\r\nBody with PDF';
+      
+      const mockEmail: Email = {
+        headers: { from: 'test@example.com', to: 'dest@example.com', subject: 'Test' },
+        body: 'Body',
+        attachments: [
+          {
+            filename: 'document.pdf',
+            mimeType: 'application/pdf',
+            content: 'base64content',
+            size: 1024,
+            isValidPdf: true
+          }
+        ],
+        metadata: {
+          size: mimeContent.length,
+          attachmentCount: 1,
+          pdfCount: 1,
+          processedAt: new Date(),
+          processingTimeMs: 50
+        }
+      };
+
+      (EmailParserService.parseWithValidation as jest.Mock).mockReturnValue(mockEmail);
+
+      // Mock save failure
+      const mockStrategy = {
+        validateConfiguration: jest.fn(),
+        save: jest.fn().mockRejectedValue(new Error('Storage failure'))
+      };
+      
+      (AttachmentStorageFactory.createStrategy as jest.Mock).mockReturnValue(mockStrategy);
+
+      // Act
+      const result = await EmailProcessorService.processEmail(mimeContent);
+
+      // Assert
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
+      expect(result.error).toContain('Falha ao salvar attachment');
+    });
+
+    it('should skip non-PDF attachments from saving', async () => {
+      // Arrange
+      const mimeContent = 'From: test@example.com\r\nSubject: Test\r\n\r\nBody with text file';
+      
+      const mockEmail: Email = {
+        headers: { from: 'test@example.com', to: 'dest@example.com', subject: 'Test' },
+        body: 'Body',
+        attachments: [
+          {
+            filename: 'document.txt',
+            mimeType: 'text/plain',
+            content: 'base64content',
+            size: 512,
+            isValidPdf: false
+          }
+        ],
+        metadata: {
+          size: mimeContent.length,
+          attachmentCount: 1,
+          pdfCount: 0,
+          processedAt: new Date(),
+          processingTimeMs: 50
+        }
+      };
+
+      (EmailParserService.parseWithValidation as jest.Mock).mockReturnValue(mockEmail);
+
+      // Act
+      const result = await EmailProcessorService.processEmail(mimeContent);
+
+      // Assert
+      expect(result.success).toBe(true);
+      expect(result.attachmentSaveResults).toBeDefined();
+      expect(result.attachmentSaveResults).toHaveLength(0); // No PDFs to save
+    });
+
+    it('should skip invalid PDF attachments from saving', async () => {
+      // Arrange
+      const mimeContent = 'From: test@example.com\r\nSubject: Test\r\n\r\nBody with invalid PDF';
+      
+      const mockEmail: Email = {
+        headers: { from: 'test@example.com', to: 'dest@example.com', subject: 'Test' },
+        body: 'Body',
+        attachments: [
+          {
+            filename: 'document.pdf',
+            mimeType: 'application/pdf',
+            content: 'base64content',
+            size: 1024,
+            isValidPdf: false,
+            validationDetails: {
+              hasPdfSignature: false,
+              mimeTypeValidated: false,
+              contentValidated: false,
+              messages: ['Invalid PDF signature']
+            }
+          }
+        ],
+        metadata: {
+          size: mimeContent.length,
+          attachmentCount: 1,
+          pdfCount: 1,
+          processedAt: new Date(),
+          processingTimeMs: 50
+        }
+      };
+
+      (EmailParserService.parseWithValidation as jest.Mock).mockReturnValue(mockEmail);
+
+      // Mock PdfValidatorService to keep attachment as invalid
+      const mockValidator = {
+        validate: jest.fn((attachment) => {
+          // Keep attachment as invalid for this test
+          attachment.isValidPdf = false;
+          if (attachment.validationDetails) {
+            attachment.validationDetails.messages.push('Kept as invalid for test');
+          }
+        })
+      };
+      (PdfValidatorService as jest.Mock).mockImplementation(() => mockValidator);
+
+      // Act
+      const result = await EmailProcessorService.processEmail(mimeContent);
+
+      // Assert
+      expect(result.success).toBe(true);
+      expect(result.attachmentSaveResults).toBeDefined();
+      expect(result.attachmentSaveResults).toHaveLength(0); // No valid PDFs to save
     });
   });
 });
