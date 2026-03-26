@@ -90,8 +90,6 @@ Considere bloqueante quando a task:
 Considere paralelizável quando a task:
 - opera em área isolada
 - não disputa os mesmos arquivos centrais
-- depende apenas de pré-requisitos já estáveis
-- pode ser executada em worktree separada com baixo risco de conflito
 
 ## Procedimento
 1. Use `openspec_board_fetch_change_from_cli` com `projectRoot`.

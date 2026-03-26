@@ -1,6 +1,34 @@
 import { EmailProcessorService } from '../../app/src/services/EmailProcessorService';
+import * as os from 'os';
+import * as fs from 'fs/promises';
+import * as path from 'path';
 
 describe('Task 3.2 - Integration Test: PDF Validation Pipeline', () => {
+  const originalEnv = process.env;
+  let tempDir: string;
+
+  beforeEach(async () => {
+    // Create temp directory for tests
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'pdf-validation-test-'));
+    
+    // Setup environment variables for storage
+    process.env = {
+      ...originalEnv,
+      ATTACHMENT_SAVE_DIR: tempDir
+    };
+  });
+
+  afterEach(async () => {
+    // Cleanup temp directory
+    try {
+      await fs.rm(tempDir, { recursive: true, force: true });
+    } catch {
+      // Ignore cleanup errors
+    }
+    
+    // Restore original environment
+    process.env = originalEnv;
+  });
 
   describe('Only valid PDFs should proceed to save pipeline', () => {
     it('should process emails with valid PDFs and mark them as ready for saving', async () => {
@@ -69,7 +97,7 @@ ${Buffer.from('This is not a PDF file').toString('base64')}
 
       // Assert
       expect(result.success).toBe(false);
-      expect(result.error).toContain('PDF inválido encontrado');
+      expect(result.error).toContain('PDF inválido');
       expect(result.error).toContain('fake.pdf');
       expect(result.error).toContain('Assinatura PDF (%PDF-) não encontrada');
     });
@@ -111,7 +139,7 @@ ${Buffer.from('This is not a PDF file').toString('base64')}
 
         // Assert
         expect(result.success).toBe(false);
-        expect(result.error).toContain('PDF inválido encontrado');
+        expect(result.error).toContain('PDF inválido');
         expect(result.error).toContain('large.pdf');
         expect(result.error).toContain('excede o limite');
       } finally {
@@ -197,7 +225,7 @@ ${Buffer.from('Not a PDF').toString('base64')}
 
       // Assert
       expect(result.success).toBe(false);
-      expect(result.error).toContain('PDF inválido encontrado');
+      expect(result.error).toContain('PDF inválido');
       expect(result.error).toContain('invalid.pdf');
       
       // O processamento deve ter sido interrompido, não importa qual PDF válido havia antes
@@ -285,7 +313,7 @@ ${Buffer.from('INVALID PDF CONTENT').toString('base64')}
 
       // Assert
       expect(result.success).toBe(false);
-      expect(result.error).toContain('PDF inválido encontrado');
+      expect(result.error).toContain('PDF inválido');
       expect(result.error).toContain('corrupted.pdf');
     });
   });

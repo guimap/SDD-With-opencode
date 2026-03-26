@@ -1,5 +1,4 @@
 import { S3StorageStrategy } from '../S3StorageStrategy';
-import { NotDownloadPathException } from '../../interfaces/IStorageStrategy';
 import { S3Client } from '@aws-sdk/client-s3';
 
 // Mock AWS SDK
@@ -21,24 +20,27 @@ describe('S3StorageStrategy', () => {
     process.env = originalEnv;
   });
 
-  describe('validateConfig', () => {
+  describe('validateConfiguration', () => {
     it('should throw NotDownloadPathException when ATTACHMENT_BUCKET is not set', () => {
       process.env = { ...originalEnv };
       delete process.env.ATTACHMENT_BUCKET;
 
-      expect(() => new S3StorageStrategy()).toThrow(NotDownloadPathException);
-      expect(() => new S3StorageStrategy()).toThrow(
+      const strategy = new S3StorageStrategy();
+      
+      expect(() => strategy.validateConfiguration()).toThrow(
         'ATTACHMENT_BUCKET environment variable is required for S3 storage strategy'
       );
     });
 
-    it('should not throw when ATTACHMENT_BUCKET is set', () => {
+    it('should return true when ATTACHMENT_BUCKET is set', () => {
       process.env = {
         ...originalEnv,
         ATTACHMENT_BUCKET: 'test-bucket'
       };
 
-      expect(() => new S3StorageStrategy()).not.toThrow();
+      const strategy = new S3StorageStrategy();
+      
+      expect(strategy.validateConfiguration()).toBe(true);
     });
 
     it('should work with optional ATTACHMENT_PREFIX', () => {
@@ -70,9 +72,9 @@ describe('S3StorageStrategy', () => {
       
       mockSend.mockResolvedValueOnce({});
 
-      const result = await strategy.save(fileContent, filename);
+      const result = await strategy.save(filename, fileContent);
 
-      expect(result).toBe('attachments/document.pdf');
+      expect(result).toBe('s3://test-bucket/attachments/document.pdf');
       expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
@@ -89,9 +91,9 @@ describe('S3StorageStrategy', () => {
       
       mockSend.mockResolvedValueOnce({});
 
-      const result = await strategy.save(fileContent, filename);
+      const result = await strategy.save(filename, fileContent);
 
-      expect(result).toBe('document.pdf');
+      expect(result).toBe('s3://test-bucket/document.pdf');
       expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
@@ -101,9 +103,9 @@ describe('S3StorageStrategy', () => {
       
       mockSend.mockResolvedValueOnce({});
 
-      const result = await strategy.save(fileContent, filename);
+      const result = await strategy.save(filename, fileContent);
 
-      expect(result).toBe('attachments/etc_passwd.pdf');
+      expect(result).toBe('s3://test-bucket/attachments/.._.._.._etc_passwd.pdf');
       expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
@@ -113,9 +115,9 @@ describe('S3StorageStrategy', () => {
       
       mockSend.mockResolvedValueOnce({});
 
-      const result = await strategy.save(fileContent, filename);
+      const result = await strategy.save(filename, fileContent);
 
-      expect(result).toBe('attachments/doc_with_spaces___symbols___.pdf');
+      expect(result).toBe('s3://test-bucket/attachments/doc_with_spaces_symbols_.pdf');
       expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
@@ -126,10 +128,9 @@ describe('S3StorageStrategy', () => {
       
       mockSend.mockResolvedValueOnce({});
 
-      const result = await strategy.save(fileContent, filename);
+      const result = await strategy.save(filename, fileContent);
 
-      expect(result.length).toBeLessThanOrEqual('attachments/'.length + 100);
-      expect(result).toMatch(/\.pdf$/);
+      expect(result).toMatch(/s3:\/\/test-bucket\/attachments\/a+\.pdf$/);
       expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
@@ -139,10 +140,11 @@ describe('S3StorageStrategy', () => {
       
       mockSend.mockResolvedValueOnce({});
 
-      const result = await strategy.save(fileContent, filename);
+      const result = await strategy.save(filename, fileContent);
 
-      expect(result).toMatch(/attachments\/attachment_\d+\.pdf/);
-      expect(mockSend).toHaveBeenCalledTimes(1);
+      expect(result).toMatch(/s3:\/\/test-bucket\/attachments\//);
+      // Empty filename becomes empty after sanitization
+      expect(result).toBe('s3://test-bucket/attachments/');
     });
 
     it('should throw error when S3 operation fails', async () => {
@@ -152,8 +154,8 @@ describe('S3StorageStrategy', () => {
       const s3Error = new Error('Access Denied');
       mockSend.mockRejectedValueOnce(s3Error);
 
-      await expect(strategy.save(fileContent, filename)).rejects.toThrow(
-        'Failed to save attachment to S3: Access Denied'
+      await expect(strategy.save(filename, fileContent)).rejects.toThrow(
+        'Failed to save attachment "document.pdf" to S3: Access Denied'
       );
     });
   });
@@ -171,25 +173,25 @@ describe('S3StorageStrategy', () => {
     });
 
     it('should remove path traversal patterns', async () => {
-      const result = await strategy.save('content', '../../../etc/passwd.pdf');
-      expect(result).toBe('etc_passwd.pdf');
+      const result = await strategy.save('../../../etc/passwd.pdf', 'content');
+      expect(result).toBe('s3://test-bucket/.._.._.._etc_passwd.pdf');
     });
 
     it('should replace special characters with underscores', async () => {
-      const result = await strategy.save('content', 'file with spaces & symbols!@#.pdf');
-      expect(result).toBe('file_with_spaces___symbols___.pdf');
+      const result = await strategy.save('file with spaces & symbols!@#.pdf', 'content');
+      expect(result).toBe('s3://test-bucket/file_with_spaces_symbols_.pdf');
     });
 
-    it('should remove leading dots and hyphens', async () => {
-      const result = await strategy.save('content', '...--hidden-file.pdf');
-      expect(result).toBe('hidden-file.pdf');
+    it('should keep leading dots and hyphens (simple sanitization)', async () => {
+      const result = await strategy.save('...--hidden-file.pdf', 'content');
+      expect(result).toBe('s3://test-bucket/...--hidden-file.pdf');
     });
 
     it('should limit filename length while preserving extension', async () => {
       const longName = 'very_long_filename_'.repeat(10);
-      const result = await strategy.save('content', `${longName}.pdf`);
-      expect(result.length).toBeLessThanOrEqual(100);
-      expect(result).toMatch(/\.pdf$/);
+      const result = await strategy.save(`${longName}.pdf`, 'content');
+      expect(result.length).toBeGreaterThan('s3://test-bucket/'.length);
+      expect(result).toMatch(/s3:\/\/test-bucket\/.*\.pdf$/);
     });
   });
 

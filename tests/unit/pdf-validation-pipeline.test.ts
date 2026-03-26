@@ -2,6 +2,9 @@ import { EmailProcessorService } from '../../app/src/services/EmailProcessorServ
 import { EmailParserService } from '../../app/src/services/EmailParserService';
 import { PdfValidatorService } from '../../app/src/services/PdfValidatorService';
 import { Email } from '../../app/src/models/Email';
+import * as os from 'os';
+import * as fs from 'fs/promises';
+import * as path from 'path';
 
 // Mock das dependências
 jest.mock('../../app/src/services/EmailParserService');
@@ -10,11 +13,35 @@ jest.mock('../../app/src/services/PdfValidatorService');
 describe('PDF Validation Pipeline (Task 3.2)', () => {
   let mockEmailParserService: jest.Mocked<typeof EmailParserService>;
   let mockPdfValidatorService: jest.Mocked<PdfValidatorService>;
+  const originalEnv = process.env;
+  let tempDir: string;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
+    
+    // Create temp directory for tests
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'pdf-validation-test-'));
+    
+    // Setup environment variables for storage
+    process.env = {
+      ...originalEnv,
+      ATTACHMENT_SAVE_DIR: tempDir
+    };
+    
     mockEmailParserService = EmailParserService as jest.Mocked<typeof EmailParserService>;
     mockPdfValidatorService = new PdfValidatorService() as jest.Mocked<PdfValidatorService>;
+  });
+
+  afterEach(async () => {
+    // Cleanup temp directory
+    try {
+      await fs.rm(tempDir, { recursive: true, force: true });
+    } catch {
+      // Ignore cleanup errors
+    }
+    
+    // Restore original environment
+    process.env = originalEnv;
   });
 
   // Helper para criar metadata válida
@@ -106,7 +133,7 @@ describe('PDF Validation Pipeline (Task 3.2)', () => {
 
       // Assert
       expect(result.success).toBe(false);
-      expect(result.error).toContain('PDF inválido encontrado');
+      expect(result.error).toContain('PDF inválido');
       expect(result.error).toContain('fake.pdf');
     });
 
@@ -147,7 +174,7 @@ describe('PDF Validation Pipeline (Task 3.2)', () => {
 
       // Assert
       expect(result.success).toBe(false);
-      expect(result.error).toContain('PDF inválido encontrado');
+      expect(result.error).toContain('PDF inválido');
       expect(result.error).toContain('large.pdf');
       expect(result.error).toContain('excede o limite');
     });
@@ -189,7 +216,7 @@ describe('PDF Validation Pipeline (Task 3.2)', () => {
 
       // Assert
       expect(result.success).toBe(false);
-      expect(result.error).toContain('PDF inválido encontrado');
+      expect(result.error).toContain('PDF inválido');
       expect(result.error).toContain('document.pdf');
       expect(result.error).toContain('MIME type não reconhecido');
     });
@@ -302,7 +329,7 @@ describe('PDF Validation Pipeline (Task 3.2)', () => {
 
       // Assert
       expect(result.success).toBe(false);
-      expect(result.error).toContain('PDF inválido encontrado');
+      expect(result.error).toContain('PDF inválido');
       expect(result.error).toContain('invalid.pdf');
     });
 

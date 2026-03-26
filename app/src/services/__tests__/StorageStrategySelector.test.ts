@@ -50,11 +50,11 @@ describe('StorageStrategySelector', () => {
     });
   });
 
-  describe('detectStorageType', () => {
+  describe('getCurrentType', () => {
     it('should detect S3 when ATTACHMENT_BUCKET is configured', () => {
       process.env.ATTACHMENT_BUCKET = 'test-bucket';
       
-      const type = StorageStrategySelector.detectStorageType();
+      const type = StorageStrategySelector.getCurrentType();
       
       expect(type).toBe(StorageType.S3);
     });
@@ -62,7 +62,7 @@ describe('StorageStrategySelector', () => {
     it('should detect LOCAL when only ATTACHMENT_SAVE_DIR is configured', () => {
       process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
       
-      const type = StorageStrategySelector.detectStorageType();
+      const type = StorageStrategySelector.getCurrentType();
       
       expect(type).toBe(StorageType.LOCAL);
     });
@@ -71,13 +71,13 @@ describe('StorageStrategySelector', () => {
       process.env.ATTACHMENT_BUCKET = 'test-bucket';
       process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
       
-      const type = StorageStrategySelector.detectStorageType();
+      const type = StorageStrategySelector.getCurrentType();
       
       expect(type).toBe(StorageType.S3);
     });
 
     it('should return null when no configuration is present', () => {
-      const type = StorageStrategySelector.detectStorageType();
+      const type = StorageStrategySelector.getCurrentType();
       
       expect(type).toBeNull();
     });

@@ -31,30 +31,33 @@ describe('LocalStorageStrategy', () => {
     }
   });
 
-  describe('validateConfig', () => {
-    it('should not throw when ATTACHMENT_SAVE_DIR is defined', () => {
-      expect(() => {
-        new LocalStorageStrategy();
-      }).not.toThrow();
+  describe('validateConfiguration', () => {
+    it('should return true when ATTACHMENT_SAVE_DIR is defined', () => {
+      const strategy = new LocalStorageStrategy();
+      expect(strategy.validateConfiguration()).toBe(true);
     });
 
     it('should throw NotDownloadPathException when ATTACHMENT_SAVE_DIR is undefined', () => {
       delete process.env.ATTACHMENT_SAVE_DIR;
       
+      const strategy = new LocalStorageStrategy();
+      
       expect(() => {
-        new LocalStorageStrategy();
+        strategy.validateConfiguration();
       }).toThrow(NotDownloadPathException);
       
       expect(() => {
-        new LocalStorageStrategy();
+        strategy.validateConfiguration();
       }).toThrow('ATTACHMENT_SAVE_DIR environment variable is required for Local storage strategy');
     });
 
     it('should throw NotDownloadPathException when ATTACHMENT_SAVE_DIR is empty', () => {
       process.env.ATTACHMENT_SAVE_DIR = '';
       
+      const strategy = new LocalStorageStrategy();
+      
       expect(() => {
-        new LocalStorageStrategy();
+        strategy.validateConfiguration();
       }).toThrow(NotDownloadPathException);
     });
   });

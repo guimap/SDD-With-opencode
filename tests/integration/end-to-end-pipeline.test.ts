@@ -272,7 +272,7 @@ describe('End-to-End Integration Tests - Save Attachment Pipeline', () => {
         expect(lambdaResult.statusCode).toBe(400);
         
         const lambdaError = JSON.parse(lambdaResult.body);
-        expect(lambdaError.error).toContain('Configuração de storage ausente');
+        expect(lambdaError.error).toContain('Configuração de storage não definida');
 
         // When: Processa via CLI
         const testFile = path.join(tempDir, 'test-config-error.mime');

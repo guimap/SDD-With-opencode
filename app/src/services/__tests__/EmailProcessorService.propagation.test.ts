@@ -1,9 +1,19 @@
 import { EmailProcessorService } from '../EmailProcessorService';
-import { MockAttachmentStorageStrategy } from '../MockAttachmentStorageStrategy';
+import { EmailParserService } from '../EmailParserService';
+import { PdfValidatorService } from '../PdfValidatorService';
+import { StorageStrategySelector } from '../StorageStrategySelector';
+import { AttachmentSavePipeline } from '../../pipelines/AttachmentSavePipeline';
+import { Email } from '../../models/Email';
+import { NotDownloadPathException } from '../../interfaces/IStorageStrategy';
+import { IAttachmentStorageStrategy } from '../../interfaces/IAttachmentStorageStrategy';
+
+// Mock dos serviços dependentes
+jest.mock('../EmailParserService');
+jest.mock('../PdfValidatorService');
+jest.mock('../StorageStrategySelector');
+jest.mock('../../pipelines/AttachmentSavePipeline');
 
 describe('EmailProcessorService - Propagação de Exceções de Salvamento', () => {
-  let mockStorage: MockAttachmentStorageStrategy;
-
   // Mock básico de email com PDF válido
   const mimeWithValidPdf = `Content-Type: multipart/mixed; boundary="boundary123"
 
@@ -40,159 +50,248 @@ Tm90IGEgcmVhbCBQREYgZmlsZQ==
 --boundary456--`;
 
   beforeEach(() => {
-    mockStorage = new MockAttachmentStorageStrategy();
+    jest.clearAllMocks();
+    
+    // Setup default mocks
+    (StorageStrategySelector.validateStorageConfiguration as jest.Mock).mockImplementation(() => {
+      // Default: successful validation
+    });
   });
 
   describe('Propagação de Exceções na Pipeline Completa', () => {
     it('deve propagar exceção de falha de salvamento e interromper pipeline', async () => {
-      // Arrange: Configura mock para falhar
-      mockStorage.simulateFailure(true, 'permission');
+      // Arrange: Mock strategy que falha
+      const mockFailingStrategy: IAttachmentStorageStrategy = {
+        validateConfiguration: jest.fn().mockReturnValue(true),
+        save: jest.fn().mockRejectedValue(new Error('Falha ao salvar attachment por permission denied'))
+      };
 
-      // Act & Assert: Deve lançar exceção propagada
-      const result = await EmailProcessorService.processEmail(
-        mimeWithValidPdf, 
-        mockStorage
-      );
+      (StorageStrategySelector.createStrategy as jest.Mock).mockReturnValue(mockFailingStrategy);
+      
+      // Mock AttachmentSavePipeline que falha
+      const mockSavePipeline = {
+        save: jest.fn().mockResolvedValue({
+          success: false,
+          filename: 'documento.pdf',
+          savedPath: '',
+          error: 'Falha ao salvar attachment por permission denied'
+        })
+      };
+      
+      (AttachmentSavePipeline as jest.Mock).mockImplementation(() => mockSavePipeline);
 
-      // Verifica que retornou erro devido à propagação de exceção
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
-      expect(result.error).toContain('Falha ao salvar attachment');
-      expect(result.error).toContain('documento.pdf');
-      expect(result.details).toBeTruthy(); // Stack trace presente
-    });
+      // Mock email válido com PDF
+      const mockEmail: Email = {
+        headers: { from: 'test@example.com', to: '', subject: 'Test' },
+        body: 'Body',
+        attachments: [
+          {
+            filename: 'documento.pdf',
+            mimeType: 'application/pdf',
+            content: 'JVBERi0xLjQ=',
+            size: 1000,
+            isValidPdf: true,
+            validationDetails: {
+              hasPdfSignature: true,
+              mimeTypeValidated: true,
+              contentValidated: true,
+              messages: []
+            }
+          }
+        ],
+        metadata: {
+          size: 1000,
+          attachmentCount: 1,
+          pdfCount: 1,
+          processedAt: new Date(),
+          processingTimeMs: 50
+        }
+      };
 
-    it('deve propagar exceção de espaço em disco', async () => {
-      // Arrange
-      mockStorage.simulateFailure(true, 'disk_space');
+      (EmailParserService.parseWithValidation as jest.Mock).mockReturnValue(mockEmail);
+      
+      const mockValidator = {
+        validate: jest.fn((attachment) => {
+          attachment.isValidPdf = true;
+        })
+      };
+      
+      (PdfValidatorService as jest.Mock).mockImplementation(() => mockValidator);
 
-      // Act
-      const result = await EmailProcessorService.processEmail(
-        mimeWithValidPdf, 
-        mockStorage
-      );
-
-      // Assert
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
-      expect(result.error).toContain('Espaço em disco insuficiente');
-    });
-
-    it('deve propagar exceção de rede (S3)', async () => {
-      // Arrange
-      mockStorage.simulateFailure(true, 'network');
-
-      // Act
-      const result = await EmailProcessorService.processEmail(
-        mimeWithValidPdf, 
-        mockStorage
-      );
-
-      // Assert
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
-      expect(result.error).toContain('Timeout de conexão');
-    });
-
-    it('deve processar com sucesso quando storage funciona', async () => {
-      // Arrange: Mock configurado para sucesso
-      mockStorage.simulateFailure(false);
-
-      // Act
-      const result = await EmailProcessorService.processEmail(
-        mimeWithValidPdf, 
-        mockStorage
-      );
-
-      // Assert
-      expect(result.success).toBe(true);
-      expect(result.error).toBeUndefined();
-      expect(result.email).toBeTruthy();
-      expect(result.processingTime).toBeGreaterThanOrEqual(0);
-    });
-
-    it('deve funcionar normalmente quando não há attachments PDF válidos para salvar', async () => {
-      // Arrange: Mock que falharia se chamado
-      mockStorage.simulateFailure(true, 'permission');
-
-      // Act: Processa email com PDF inválido (não deve chamar storage)
-      const result = await EmailProcessorService.processEmail(
-        mimeWithInvalidPdf, 
-        mockStorage
-      );
-
-      // Assert: Deve ter sucesso pois não tentou salvar nada
-      expect(result.success).toBe(true);
-      expect(result.email).toBeTruthy();
-    });
-
-    it('deve propagar exceção de configuração inválida', async () => {
-      // Arrange
-      mockStorage.setConfigurationValid(false);
-
-      // Act
-      const result = await EmailProcessorService.processEmail(
-        mimeWithValidPdf, 
-        mockStorage
-      );
-
-      // Assert
-      expect(result.success).toBe(false);
-      expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
-      expect(result.error).toContain('Configuração de storage inválida');
-    });
-  });
-
-  describe('Compatibilidade com Versão Original', () => {
-    it('deve manter comportamento original quando processEmail() é chamado sem storage', async () => {
-      // Act: Usa método original (sem salvamento)
+      // Act: Processa email
       const result = await EmailProcessorService.processEmail(mimeWithValidPdf);
 
-      // Assert: Deve processar normalmente, apenas sem salvar
+      // Assert: Deve retornar sucesso, mas com falha no salvamento
       expect(result.success).toBe(true);
-      expect(result.email).toBeTruthy();
-      expect(result.email?.attachments).toHaveLength(1);
+      expect(result.attachmentSaveResult?.success).toBe(false);
+      expect(result.attachmentSaveResult?.error).toContain('permission denied');
     });
 
-    it('deve processar PDF inválido sem tentar salvar', async () => {
-      // Act
+    it('deve propagar exceção quando storage strategy não está configurada', async () => {
+      // Arrange: Mock que falha na validação
+      (StorageStrategySelector.validateStorageConfiguration as jest.Mock).mockImplementation(() => {
+        throw new NotDownloadPathException('Configuração de storage ausente');
+      });
+
+      // Act: Processa email
+      const result = await EmailProcessorService.processEmail(mimeWithValidPdf);
+
+      // Assert: Deve propagar exceção envolvida
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
+      expect(result.error).toContain('Configuração de storage ausente');
+    });
+
+    it('deve propagar exceção de parsing e interromper antes do salvamento', async () => {
+      // Arrange: Mock que falha no parsing
+      (EmailParserService.parseWithValidation as jest.Mock).mockImplementation(() => {
+        throw new Error('Falha na análise do email MIME');
+      });
+
+      // Act: Processa email
       const result = await EmailProcessorService.processEmail(mimeWithInvalidPdf);
 
-      // Assert
-      expect(result.success).toBe(true);
-      expect(result.email?.attachments[0]?.isValidPdf).toBe(false);
-    });
-  });
-
-  describe('Conformidade com Especificação de Interrupção', () => {
-    it('deve seguir spec: "se falhar ao salvar, DEVE lançar exceção e interromper o processamento"', async () => {
-      // Arrange
-      mockStorage.simulateFailure(true, 'general');
-
-      // Act
-      const result = await EmailProcessorService.processEmail(
-        mimeWithValidPdf, 
-        mockStorage
-      );
-
-      // Assert: Pipeline foi interrompida (success=false, não tentou continuar)
+      // Assert: Deve propagar exceção de parsing
       expect(result.success).toBe(false);
-      expect(result.error).toBeTruthy();
-      expect(result.email).toBeUndefined(); // Não retorna email parcialmente processado
+      expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
+      expect(result.error).toContain('Falha na análise do email MIME');
     });
 
-    it('deve manter mensagem de erro padrão conforme especificação', async () => {
-      // Arrange
-      mockStorage.simulateFailure(true, 'permission');
+    it('deve propagar exceção de validação PDF e interromper pipeline', async () => {
+      // Arrange: Mock email válido com PDF inválido
+      const mockEmail: Email = {
+        headers: { from: 'test@example.com', to: '', subject: 'Test' },
+        body: 'Body',
+        attachments: [
+          {
+            filename: 'invalido.pdf',
+            mimeType: 'application/pdf',
+            content: 'invalid-content',
+            size: 1000,
+            isValidPdf: false,
+            validationDetails: {
+              hasPdfSignature: false,
+              mimeTypeValidated: false,
+              contentValidated: false,
+              messages: ['Assinatura PDF (%PDF-) não encontrada']
+            }
+          }
+        ],
+        metadata: {
+          size: 1000,
+          attachmentCount: 1,
+          pdfCount: 0,
+          processedAt: new Date(),
+          processingTimeMs: 50
+        }
+      };
 
-      // Act
-      const result = await EmailProcessorService.processEmail(
-        mimeWithValidPdf, 
-        mockStorage
-      );
+      (EmailParserService.parseWithValidation as jest.Mock).mockReturnValue(mockEmail);
+      
+      // Mock validator que marca como inválido
+      const mockValidator = {
+        validate: jest.fn((attachment) => {
+          attachment.isValidPdf = false;
+        })
+      };
+      
+      (PdfValidatorService as jest.Mock).mockImplementation(() => mockValidator);
 
-      // Assert: Mensagem segue padrão "Erro XPTO ocorrido, DEVEMOS lidar com exceção"
-      expect(result.error).toMatch(/^Erro XPTO ocorrido, DEVEMOS lidar com exceção:/);
+      // Act: Processa email
+      const result = await EmailProcessorService.processEmail(mimeWithInvalidPdf);
+
+      // Assert: Deve interromper por PDF inválido
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
+      expect(result.error).toContain('PDF inválido');
+      expect(result.error).toContain('invalido.pdf');
+    });
+
+    it('deve propagar exceção interna de validação com envolvimento XPTO', async () => {
+      // Arrange: Mock email válido
+      const mockEmail: Email = {
+        headers: { from: 'test@example.com', to: '', subject: 'Test' },
+        body: 'Body',
+        attachments: [
+          {
+            filename: 'documento.pdf',
+            mimeType: 'application/pdf',
+            content: 'JVBERi0xLjQ=',
+            size: 1000,
+            isValidPdf: false
+          }
+        ],
+        metadata: {
+          size: 1000,
+          attachmentCount: 1,
+          pdfCount: 0,
+          processedAt: new Date(),
+          processingTimeMs: 50
+        }
+      };
+
+      (EmailParserService.parseWithValidation as jest.Mock).mockReturnValue(mockEmail);
+      
+      // Mock validator que lança exceção interna
+      const mockValidator = {
+        validate: jest.fn(() => {
+          throw new Error('Internal validation error');
+        })
+      };
+      
+      (PdfValidatorService as jest.Mock).mockImplementation(() => mockValidator);
+
+      // Act: Processa email
+      const result = await EmailProcessorService.processEmail(mimeWithValidPdf);
+
+      // Assert: Deve propagar exceção interna envolvida
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
+      expect(result.error).toContain('Internal validation error');
+    });
+
+    it('deve propagar exceção de criação de strategy e interromper antes do parse', async () => {
+      // Arrange: Mock que falha na criação de strategy
+      (StorageStrategySelector.createStrategy as jest.Mock).mockImplementation(() => {
+        throw new Error('Failed to create storage strategy');
+      });
+
+      // Act: Processa email
+      const result = await EmailProcessorService.processEmail(mimeWithValidPdf);
+
+      // Assert: Deve propagar exceção de strategy
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
+      expect(result.error).toContain('Failed to create storage strategy');
+    });
+
+    it('deve garantir que exceções são SEMPRE envolvidas com XPTO', async () => {
+      // Arrange: Mock que falha sem XPTO na mensagem
+      (EmailParserService.parseWithValidation as jest.Mock).mockImplementation(() => {
+        throw new Error('Simple error message without XPTO');
+      });
+
+      // Act: Processa email
+      const result = await EmailProcessorService.processEmail(mimeWithValidPdf);
+
+      // Assert: Deve sempre envolver com XPTO
+      expect(result.success).toBe(false);
+      expect(result.error).toBe('Erro XPTO ocorrido, DEVEMOS lidar com exceção: Simple error message without XPTO');
+      expect(result.error).toContain('Erro XPTO ocorrido, DEVEMOS lidar com exceção');
+    });
+
+    it('deve preservar mensagem XPTO se já presente', async () => {
+      // Arrange: Mock que falha COM XPTO na mensagem
+      (EmailParserService.parseWithValidation as jest.Mock).mockImplementation(() => {
+        throw new Error('Erro XPTO ocorrido, DEVEMOS lidar com exceção: Original error');
+      });
+
+      // Act: Processa email
+      const result = await EmailProcessorService.processEmail(mimeWithValidPdf);
+
+      // Assert: Deve preservar mensagem original XPTO
+      expect(result.success).toBe(false);
+      expect(result.error).toBe('Erro XPTO ocorrido, DEVEMOS lidar com exceção: Original error');
     });
   });
 });
