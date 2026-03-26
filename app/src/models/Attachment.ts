@@ -14,6 +14,21 @@ export interface Attachment {
   isValidPdf: boolean;
   /** Detalhes da validação do PDF */
   validationDetails?: PdfValidationDetails;
+  /** Indica se attachment foi salvo com sucesso */
+  saved?: boolean;
+  /** Caminho onde o attachment foi salvo */
+  savedPath?: string;
+  /** Resultado do salvamento */
+  saveResult?: SaveResult;
+}
+
+/**
+ * Resultado de operação de salvamento
+ */
+export interface SaveResult {
+  success: boolean;
+  filePath?: string;
+  error?: string;
 }
 
 /**

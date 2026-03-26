@@ -1,5 +1,5 @@
 import * as fs from 'fs';
-import { EmailParserService } from '../services/EmailParserService';
+import { EmailProcessorService } from '../services/EmailProcessorService';
 import { Email } from '../models/Email';
 import { ConfigurationValidationService } from '../services/ConfigurationValidationService';
 import { NotDownloadPathException } from '../models/exceptions/NotDownloadPathException';
@@ -46,14 +46,25 @@ export class CliHandler {
       // Lê o conteúdo do arquivo
       const mimeContent = fs.readFileSync(filePath, 'utf8');
 
-      // Processa o email com validações
-      const email = EmailParserService.parseWithValidation(mimeContent);
+      // Processa o email com validações (incluindo configuração de storage)
+      const result = await EmailProcessorService.processEmail(mimeContent);
 
-      // Retorna resultado de sucesso
-      return {
-        success: true,
-        email
-      };
+      if (result.success && result.email) {
+        // Retorna resultado de sucesso
+        return {
+          success: true,
+          email: result.email
+        };
+      } else {
+        // Retorna resultado de erro
+        return {
+          success: false,
+          error: {
+            message: 'Erro XPTO ocorrido, DEVEMOS lidar com exceção',
+            details: result.error
+          }
+        };
+      }
     } catch (error) {
       // Tratamento específico para NotDownloadPathException (configuração ausente)
       if (error instanceof NotDownloadPathException) {

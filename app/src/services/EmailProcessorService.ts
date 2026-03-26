@@ -215,6 +215,9 @@ export class EmailProcessorService {
     const startTime = Date.now();
 
     try {
+      // Validar configuração de storage
+      ConfigService.validateEarlyStorageConfig();
+      
       // Parsear email com validações (tamanho, encoding)
       const email = EmailParserService.parseWithValidation(mimeContent);
 
