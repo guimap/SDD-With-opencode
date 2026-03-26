@@ -112,6 +112,8 @@ export class EmailProcessorService {
   
   /**
    * Valida attachments PDF usando PdfValidatorService
+   * Task 3.2: Garante que apenas PDFs válidos sejam enviados para salvamento;
+   * inválidos devem lançar exceção e interromper o processamento.
    * 
    * @param email - Email com attachments a validar
    * @param maxSizeMB - Limite de tamanho opcional em MB
@@ -127,8 +129,23 @@ export class EmailProcessorService {
           // Valida usando instância do validador
           // O método validate() já atualiza attachment.isValidPdf e attachment.validationDetails
           validator.validate(attachment);
+          
+          // Task 3.2: Se o PDF é considerado inválido após validação, deve interromper
+          if (!attachment.isValidPdf) {
+            const validationMessages = attachment.validationDetails?.messages || ['Falha na validação'];
+            const detailedMessage = validationMessages.join('; ');
+            
+            throw new Error(
+              `PDF inválido encontrado: ${attachment.filename}. Detalhes: ${detailedMessage}`
+            );
+          }
         } catch (error) {
-          // Em caso de erro na validação, marca como inválido
+          // Se o erro já foi lançado pela validação interna, repropaga
+          if (error instanceof Error && error.message.includes('PDF inválido encontrado')) {
+            throw error;
+          }
+          
+          // Para outros erros de validação, marca como inválido e lança exceção
           attachment.isValidPdf = false;
           if (attachment.validationDetails) {
             attachment.validationDetails.hasPdfSignature = false;
@@ -136,6 +153,13 @@ export class EmailProcessorService {
               `Erro na validação: ${error instanceof Error ? error.message : String(error)}`
             );
           }
+          
+          // Task 3.2: Qualquer erro na validação de PDF deve interromper o processamento
+          throw new Error(
+            `PDF inválido encontrado: ${attachment.filename}. Erro durante validação: ${
+              error instanceof Error ? error.message : String(error)
+            }`
+          );
         }
       }
     }
