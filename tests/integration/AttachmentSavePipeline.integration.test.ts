@@ -19,10 +19,11 @@ class MockLocalStorageStrategy implements IAttachmentStorageStrategy {
     this.saveDir = saveDir;
   }
 
-  validateConfiguration(): void {
+  validateConfiguration(): boolean {
     if (!this.saveDir) {
       throw new NotDownloadPathException('ATTACHMENT_SAVE_DIR não definido - configuração obrigatória ausente');
     }
+    return true;
   }
 
   async save(content: string, filename: string, _overwrite: boolean = true): Promise<string> {
@@ -68,10 +69,11 @@ class MockS3StorageStrategy implements IAttachmentStorageStrategy {
     this.prefix = prefix;
   }
 
-  validateConfiguration(): void {
+  validateConfiguration(): boolean {
     if (!this.bucket) {
       throw new NotDownloadPathException('ATTACHMENT_BUCKET não definido - configuração S3 obrigatória ausente');
     }
+    return true;
   }
 
   async save(content: string, filename: string, _overwrite: boolean = true): Promise<string> {

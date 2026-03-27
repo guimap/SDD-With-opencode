@@ -1,22 +1,25 @@
 import { EmailHandler, processEmailFile, processEmailContent } from '../EmailHandler';
 import { EmailProcessorService } from '../../services/EmailProcessorService';
+import * as EnvConfig from '../../config/EnvConfig';
 
 // Mock do EmailProcessorService
 jest.mock('../../services/EmailProcessorService');
+jest.mock('../../config/EnvConfig');
+
+const mockedEnvConfig = EnvConfig as jest.Mocked<typeof EnvConfig>;
 
 describe('EmailHandler', () => {
-  const originalEnv = process.env;
   
   beforeEach(() => {
     jest.clearAllMocks();
     
-    // Setup env vars necessárias para validação de configuração
-    process.env = { ...originalEnv };
-    process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
-  });
-  
-  afterAll(() => {
-    process.env = originalEnv;
+    // Setup env config defaults (local storage configured)
+    mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('/tmp/attachments');
+    mockedEnvConfig.getAttachmentBucket.mockReturnValue('');
+    mockedEnvConfig.getAttachmentPrefix.mockReturnValue('');
+    mockedEnvConfig.getMaxSizeMB.mockReturnValue(10);
+    mockedEnvConfig.isLocal.mockReturnValue(false);
+    mockedEnvConfig.isS3.mockReturnValue(false);
   });
 
   describe('handle()', () => {
@@ -88,9 +91,9 @@ describe('EmailHandler', () => {
     });
 
     it('deve retornar erro 400 quando entrada é inválida', async () => {
-      // Arrange - sem configuração de storage para testar validação
-      delete process.env.ATTACHMENT_SAVE_DIR;
-      delete process.env.ATTACHMENT_BUCKET;
+      // Arrange - no storage configured
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('');
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('');
       
       // Act
       const response = await EmailHandler.handle({});
@@ -206,9 +209,9 @@ describe('EmailHandler', () => {
     });
 
     it('deve retornar erro quando entrada é inválida', async () => {
-      // Arrange - sem configuração de storage para testar validação
-      delete process.env.ATTACHMENT_SAVE_DIR;
-      delete process.env.ATTACHMENT_BUCKET;
+      // Arrange - no storage configured
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('');
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('');
       
       // Act
       const result = await EmailHandler.process({});

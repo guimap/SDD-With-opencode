@@ -157,7 +157,7 @@ describe('Integration Tests - Configuration Validation in Handlers', () => {
       
       // Mock console e process.exit para testes
       const mockConsoleError = jest.spyOn(console, 'error').mockImplementation();
-      const mockProcessExit = jest.spyOn(process, 'exit').mockImplementation();
+      const mockProcessExit = jest.spyOn(process, 'exit').mockImplementation(() => { throw new Error("process.exit called"); });
       
       beforeEach(() => {
         mockConsoleError.mockClear();
@@ -171,12 +171,7 @@ describe('Integration Tests - Configuration Validation in Handlers', () => {
       
       test('deve terminar processo quando variáveis obrigatórias estão ausentes', async () => {
         // WHEN uma variável obrigatória de storage está ausente
-        try {
-          await CliHandler.main(['file.eml']);
-        } catch (error) {
-          // Espera-se que lance NotDownloadPathException antes de chegar no exit
-          expect(error).toBeInstanceOf(Error);
-        }
+        await expect(CliHandler.main(["file.eml"])).rejects.toThrow("process.exit called");
         
         // THEN o sistema DEVE lançar NotDownloadPathException
         // AND DEVE interromper a pipeline antes de parse/validação de attachments
@@ -189,7 +184,7 @@ describe('Integration Tests - Configuration Validation in Handlers', () => {
         process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
         
         // WHEN a configuração indica uso de filesystem local
-        await CliHandler.main([]);
+        await expect(CliHandler.main([])).rejects.toThrow("process.exit called");
         
         // THEN deve prosseguir e falhar por argumentos inválidos, não por configuração
         expect(mockConsoleError).toHaveBeenCalledWith('Erro XPTO ocorrido, DEVEMOS lidar com exceção');

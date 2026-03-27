@@ -251,10 +251,56 @@ Tm90IGEgcmVhbCBQREYgZmlsZQ==
     });
 
     it('deve propagar exceção de criação de strategy e interromper antes do parse', async () => {
-      // Arrange: Mock que falha na criação de strategy
+      // Arrange: Reset mocks e reconfigure
+      jest.clearAllMocks();
+      
+      // Mock que falha na criação de strategy
+      (StorageStrategySelector.validateStorageConfiguration as jest.Mock).mockImplementation(() => {
+        // Validação passa - não faz nada
+      });
+      
       (StorageStrategySelector.createStrategy as jest.Mock).mockImplementation(() => {
         throw new Error('Failed to create storage strategy');
       });
+
+      // Mock de email válido para chegar até a criação da strategy
+      const mockEmail: Email = {
+        headers: { from: 'test@example.com', to: '', subject: 'Test' },
+        body: 'Body',
+        attachments: [
+          {
+            filename: 'documento.pdf',
+            mimeType: 'application/pdf',
+            content: 'JVBERi0xLjQ=',
+            size: 1000,
+            isValidPdf: true,
+            validationDetails: {
+              hasPdfSignature: true,
+              mimeTypeValidated: true,
+              contentValidated: true,
+              messages: []
+            }
+          }
+        ],
+        metadata: {
+          size: 1000,
+          attachmentCount: 1,
+          pdfCount: 1,
+          processedAt: new Date(),
+          processingTimeMs: 50
+        }
+      };
+      
+      (EmailParserService.parseWithValidation as jest.Mock).mockReturnValue(mockEmail);
+      
+      // Mock do validator para não interferir
+      const mockValidator = {
+        validate: jest.fn((attachment) => {
+          attachment.isValidPdf = true;
+        })
+      };
+      
+      (PdfValidatorService as jest.Mock).mockImplementation(() => mockValidator);
 
       // Act: Processa email
       const result = await EmailProcessorService.processEmail(mimeWithValidPdf);

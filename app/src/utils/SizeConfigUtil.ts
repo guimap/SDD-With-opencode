@@ -1,3 +1,5 @@
+import * as EnvConfig from '../config/EnvConfig';
+
 /**
  * Utilitário para configuração centralizada do limite de tamanho de attachments
  * 
@@ -20,20 +22,7 @@ export class SizeConfigUtil {
    * @returns Limite em MB
    */
   static getMaxAttachmentSizeMB(maxSizeMB?: number): number {
-    if (maxSizeMB !== undefined && maxSizeMB > 0) {
-      return maxSizeMB;
-    }
-
-    // Tenta ler da variável de ambiente
-    if (process.env.MAX_ATTACHMENT_SIZE_MB) {
-      const parsed = parseInt(process.env.MAX_ATTACHMENT_SIZE_MB, 10);
-      if (!isNaN(parsed) && parsed > 0) {
-        return parsed;
-      }
-    }
-
-    // Default 10MB conforme especificação
-    return 10;
+    return EnvConfig.getMaxSizeMB(maxSizeMB);
   }
 
   /**
@@ -43,7 +32,7 @@ export class SizeConfigUtil {
    * @returns Limite em bytes
    */
   static getMaxAttachmentSizeBytes(maxSizeMB?: number): number {
-    return this.getMaxAttachmentSizeMB(maxSizeMB) * 1024 * 1024;
+    return EnvConfig.getMaxSizeBytes(maxSizeMB);
   }
 
   /**

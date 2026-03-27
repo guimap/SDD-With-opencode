@@ -10,7 +10,11 @@
     "invoke:local": "node scripts/invoke.js",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "test:coverage:unit": "jest --coverage --testPathPattern=\"(tests/unit/|app/src/.*/.*test|tests/services/.*test)\"",
+    "test:unit": "jest --testPathPattern=\"(tests/unit/|app/src/.*/.*test|tests/services/.*test)\"",
+    "coverage": "jest --coverage",
+    "coverage:safe": "node scripts/coverage-safe.js"
   },
   "keywords": [
     "aws",
@@ -25,11 +29,34 @@
     "@aws-sdk/client-s3": "3.1017.0"
   },
   "devDependencies": {
+    "@istanbuljs/nyc-config-typescript": "1.0.2",
     "@types/jest": "^29.5.12",
     "@types/node": "^20.11.24",
     "jest": "^29.7.0",
+    "nyc": "18.0.0",
     "ts-jest": "^29.1.2",
     "ts-node": "^10.9.2",
     "typescript": "^5.3.3"
+  },
+  "nyc": {
+    "extends": "@istanbuljs/nyc-config-typescript",
+    "include": [
+      "app/src/**/*.ts"
+    ],
+    "exclude": [
+      "app/src/**/*.d.ts",
+      "app/src/**/*.test.ts",
+      "app/src/**/*.spec.ts",
+      "app/src/**/__tests__/**",
+      "app/src/**/node_modules/**"
+    ],
+    "reporter": [
+      "text-summary",
+      "html",
+      "lcov"
+    ],
+    "report-dir": "./coverage",
+    "cache": false,
+    "all": true
   }
 }

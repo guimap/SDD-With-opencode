@@ -1,22 +1,48 @@
 /**
  * Testes unitários para script invoke.js
+ * 
+ * NOTA: Testes usam diretórios temporários (os.tmpdir) para isolamento completo.
+ * Nenhum arquivo é escrito em diretórios compartilhados como examples/.
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
+import * as os from 'os';
 import { execSync } from 'child_process';
 
 describe('invoke.js script', () => {
   const scriptPath = path.join(__dirname, '../../scripts/invoke.js');
-  const examplesDir = path.join(__dirname, '../../examples');
-  const simpleEmailPath = path.join(examplesDir, 'simple-email.mime');
+  let tempDir: string;
+  let simpleEmailPath: string;
+
+  beforeAll(() => {
+    // Cria diretório temporário isolado para todos os testes
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'invoke-script-test-'));
+    
+    // Cria email simples no temp dir
+    simpleEmailPath = path.join(tempDir, 'simple-email.mime');
+    const simpleEmail = `From: sender@example.com
+To: recipient@example.com
+Subject: Test Email
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Test body`;
+    fs.writeFileSync(simpleEmailPath, simpleEmail);
+  });
+
+  afterAll(() => {
+    // Limpa diretório temporário
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
 
   // Helper para executar o script
   const runInvokeScript = (args: string[]): { stdout: string; stderr: string; exitCode: number } => {
     try {
       const stdout = execSync(`node ${scriptPath} ${args.join(' ')}`, {
         encoding: 'utf8',
-        stdio: 'pipe'
+        stdio: 'pipe',
+        timeout: 10000
       });
       return { stdout, stderr: '', exitCode: 0 };
     } catch (error: any) {
@@ -47,54 +73,34 @@ describe('invoke.js script', () => {
 
   describe('Validação de arquivo', () => {
     it('deve retornar erro quando arquivo não existe', () => {
-      const result = runInvokeScript(['arquivo-inexistente.mime']);
+      const result = runInvokeScript([path.join(tempDir, 'arquivo-inexistente.mime')]);
       
       expect(result.exitCode).toBe(1);
       expect(result.stderr).toContain('Erro: Arquivo não encontrado');
     });
 
     it('deve retornar erro quando caminho é um diretório', () => {
-      const result = runInvokeScript([examplesDir]);
+      const result = runInvokeScript([tempDir]);
       
       expect(result.exitCode).toBe(1);
       expect(result.stderr).toContain('não é um arquivo');
     });
 
     it('deve validar tamanho máximo de 10MB', () => {
-      // Cria arquivo temporário > 10MB
-      const largePath = path.join(examplesDir, 'large-file-test.mime');
+      // Cria arquivo temporário > 10MB no temp dir isolado
+      const largePath = path.join(tempDir, 'large-file-test.mime');
       const largeContent = 'x'.repeat(11 * 1024 * 1024); // 11MB
       
-      try {
-        fs.writeFileSync(largePath, largeContent);
-        const result = runInvokeScript([largePath]);
-        
-        expect(result.exitCode).toBe(1);
-        expect(result.stderr).toContain('excede limite de');
-        expect(result.stderr).toContain('10MB');
-      } finally {
-        if (fs.existsSync(largePath)) {
-          fs.unlinkSync(largePath);
-        }
-      }
+      fs.writeFileSync(largePath, largeContent);
+      const result = runInvokeScript([largePath]);
+      
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain('excede limite de');
+      expect(result.stderr).toContain('10MB');
     });
   });
 
   describe('Processamento de email', () => {
-    beforeAll(() => {
-      // Garante que exemplo existe
-      if (!fs.existsSync(simpleEmailPath)) {
-        const simpleEmail = `From: sender@example.com
-To: recipient@example.com
-Subject: Test Email
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-
-Test body`;
-        fs.writeFileSync(simpleEmailPath, simpleEmail);
-      }
-    });
-
     it('deve processar arquivo MIME simples com sucesso', () => {
       const result = runInvokeScript([simpleEmailPath]);
       
@@ -155,26 +161,20 @@ Test body`;
 
   describe('Tratamento de erros', () => {
     it('deve retornar erro estruturado quando processamento falha', () => {
-      // Cria arquivo MIME malformado
-      const malformedPath = path.join(examplesDir, 'malformed-test.mime');
+      // Cria arquivo MIME malformado no temp dir
+      const malformedPath = path.join(tempDir, 'malformed-test.mime');
       const malformedContent = 'invalid mime content\x00\x01\x02';
       
-      try {
-        fs.writeFileSync(malformedPath, malformedContent);
-        const result = runInvokeScript([malformedPath]);
-        
-        // Pode falhar ou ter sucesso dependendo da tolerância do parser
-        const jsonMatch = result.stdout.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          const jsonResult = JSON.parse(jsonMatch[0]);
-          if (!jsonResult.success) {
-            expect(jsonResult).toHaveProperty('error');
-            expect(jsonResult).toHaveProperty('details');
-          }
-        }
-      } finally {
-        if (fs.existsSync(malformedPath)) {
-          fs.unlinkSync(malformedPath);
+      fs.writeFileSync(malformedPath, malformedContent);
+      const result = runInvokeScript([malformedPath]);
+      
+      // Pode falhar ou ter sucesso dependendo da tolerância do parser
+      const jsonMatch = result.stdout.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const jsonResult = JSON.parse(jsonMatch[0]);
+        if (!jsonResult.success) {
+          expect(jsonResult).toHaveProperty('error');
+          expect(jsonResult).toHaveProperty('details');
         }
       }
     });
@@ -199,14 +199,6 @@ Test body`;
   });
 
   describe('Caminho relativo vs absoluto', () => {
-    it('deve aceitar caminho relativo', () => {
-      const relativePath = 'examples/simple-email.mime';
-      const result = runInvokeScript([relativePath]);
-      
-      // Deve processar ou dar erro claro (dependendo do CWD)
-      expect(result.exitCode).toBeLessThanOrEqual(1);
-    });
-
     it('deve aceitar caminho absoluto', () => {
       const result = runInvokeScript([simpleEmailPath]);
       

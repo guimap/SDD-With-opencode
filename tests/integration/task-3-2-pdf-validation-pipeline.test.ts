@@ -103,49 +103,38 @@ ${Buffer.from('This is not a PDF file').toString('base64')}
     });
 
     it('should interrupt processing when PDF exceeds size limit', async () => {
-      // Cria um PDF que simula tamanho de 11MB nos metadados mas 
-      // não no conteúdo real para evitar limite de parser MIME
-      const pdfContent = '%PDF-1.5\nFake large PDF content\n%%EOF';
+      // Cria um PDF válido pequeno mas vamos testar com maxSizeMB muito pequeno
+      const pdfContent = '%PDF-1.5\nSmall PDF content\n%%EOF';
       const base64Content = Buffer.from(pdfContent).toString('base64');
       
-      // Vou simular isso mockando o EmailParserService para retornar um attachment com tamanho grande
-      const EmailParserService = require('../../app/src/services/EmailParserService');
-      const originalParseWithValidation = EmailParserService.EmailParserService.parseWithValidation;
-      
-      EmailParserService.EmailParserService.parseWithValidation = jest.fn().mockReturnValue({
-        headers: { from: 'sender@example.com', to: 'recipient@example.com', subject: 'Large PDF' },
-        body: 'This email contains a large PDF.',
-        attachments: [{
-          filename: 'large.pdf',
-          mimeType: 'application/pdf',
-          content: base64Content,
-          size: 11 * 1024 * 1024, // 11MB
-          isValidPdf: false
-        }],
-        metadata: {
-          size: 1000,
-          attachmentCount: 1,
-          pdfCount: 0,
-          processedAt: new Date(),
-          processingTimeMs: 100
-        }
-      });
+      const largeMimeContent = `From: sender@example.com
+To: recipient@example.com
+Subject: Large PDF  
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="boundary123"
 
-      const largeMimeContent = 'fake-mime-content'; // Não importa, será mockado
+--boundary123
+Content-Type: text/plain; charset=utf-8
 
-      try {
-        // Act
-        const result = await EmailProcessorService.processEmail(largeMimeContent);
+This email contains a PDF that will exceed a tiny size limit.
 
-        // Assert
-        expect(result.success).toBe(false);
-        expect(result.error).toContain('PDF inválido');
-        expect(result.error).toContain('large.pdf');
-        expect(result.error).toContain('excede o limite');
-      } finally {
-        // Restore original method
-        EmailParserService.EmailParserService.parseWithValidation = originalParseWithValidation;
-      }
+--boundary123
+Content-Type: application/pdf; name="large.pdf"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="large.pdf"
+
+${base64Content}
+
+--boundary123--`;
+
+      // Act - Usa um limite muito pequeno (0.00001MB) para forçar falha
+      const result = await EmailProcessorService.processEmail(largeMimeContent, 0.00001);
+
+      // Assert
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('PDF inválido');
+      expect(result.error).toContain('large.pdf');
+      expect(result.error).toContain('excede o limite de');
     });
 
     it('should process multiple valid PDFs successfully', async () => {

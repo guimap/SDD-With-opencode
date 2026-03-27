@@ -3,16 +3,19 @@ import * as path from 'path';
 import * as os from 'os';
 import { LocalStorageStrategy } from '../LocalStorageStrategy';
 import { NotDownloadPathException, AttachmentSaveException } from '../../errors';
+import * as EnvConfig from '../../config/EnvConfig';
+
+jest.mock('../../config/EnvConfig');
+
+const mockedEnvConfig = EnvConfig as jest.Mocked<typeof EnvConfig>;
 
 describe('LocalStorageStrategy', () => {
   let tempDir: string;
-  let originalEnv: string | undefined;
 
   beforeEach(async () => {
     // Criar diretório temporário para testes
     tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'attachment-storage-test-'));
-    originalEnv = process.env.ATTACHMENT_SAVE_DIR;
-    process.env.ATTACHMENT_SAVE_DIR = tempDir;
+    mockedEnvConfig.getAttachmentSaveDir.mockReturnValue(tempDir);
   });
 
   afterEach(async () => {
@@ -21,13 +24,6 @@ describe('LocalStorageStrategy', () => {
       await fs.rm(tempDir, { recursive: true, force: true });
     } catch {
       // Ignorar erros de limpeza
-    }
-    
-    // Restaurar env original
-    if (originalEnv !== undefined) {
-      process.env.ATTACHMENT_SAVE_DIR = originalEnv;
-    } else {
-      delete process.env.ATTACHMENT_SAVE_DIR;
     }
   });
 
@@ -38,7 +34,7 @@ describe('LocalStorageStrategy', () => {
     });
 
     it('should throw NotDownloadPathException when ATTACHMENT_SAVE_DIR is undefined', () => {
-      delete process.env.ATTACHMENT_SAVE_DIR;
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('');
       
       const strategy = new LocalStorageStrategy();
       
@@ -52,7 +48,7 @@ describe('LocalStorageStrategy', () => {
     });
 
     it('should throw NotDownloadPathException when ATTACHMENT_SAVE_DIR is empty', () => {
-      process.env.ATTACHMENT_SAVE_DIR = '';
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('');
       
       const strategy = new LocalStorageStrategy();
       
@@ -157,7 +153,7 @@ describe('LocalStorageStrategy', () => {
         // Criar um arquivo onde deveria ser um diretório
         await fs.writeFile(path.join(tempDir, 'file.txt'), 'content');
         
-        process.env.ATTACHMENT_SAVE_DIR = invalidDir;
+        mockedEnvConfig.getAttachmentSaveDir.mockReturnValue(invalidDir);
         const strategy = new LocalStorageStrategy();
         
         const filename = 'test.pdf';
@@ -191,7 +187,7 @@ describe('LocalStorageStrategy', () => {
     describe('directory creation', () => {
       it('should create save directory if it does not exist', async () => {
         const newDir = path.join(tempDir, 'new', 'nested', 'dir');
-        process.env.ATTACHMENT_SAVE_DIR = newDir;
+        mockedEnvConfig.getAttachmentSaveDir.mockReturnValue(newDir);
         
         const strategy = new LocalStorageStrategy();
         const filename = 'test.pdf';

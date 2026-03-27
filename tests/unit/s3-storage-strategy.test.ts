@@ -24,8 +24,10 @@ describe('S3StorageStrategy', () => {
   let mockConfig: IS3StorageConfig;
   let testBase64: string;
   let testBuffer: Buffer;
+  let originalEnv: NodeJS.ProcessEnv;
 
   beforeEach(() => {
+    originalEnv = { ...process.env };
     jest.clearAllMocks();
     mockConfig = { bucket: 'test-bucket', prefix: 'attachments' };
     
@@ -35,6 +37,11 @@ describe('S3StorageStrategy', () => {
     
     // Reset environment
     delete process.env.AWS_REGION;
+  });
+
+  afterEach(() => {
+    // Restore original environment to prevent cross-suite pollution
+    process.env = originalEnv;
   });
 
   describe('Constructor validation', () => {

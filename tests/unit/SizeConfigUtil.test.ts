@@ -1,29 +1,37 @@
 import { SizeConfigUtil } from '../../app/src/utils/SizeConfigUtil';
+import * as EnvConfig from '../../app/src/config/EnvConfig';
+
+// Mock EnvConfig so we never touch process.env
+jest.mock('../../app/src/config/EnvConfig');
+const mockEnvConfig = EnvConfig as jest.Mocked<typeof EnvConfig>;
 
 describe('SizeConfigUtil', () => {
-  const originalEnv = process.env;
-
   beforeEach(() => {
-    jest.resetModules();
-    process.env = { ...originalEnv };
-    delete process.env.MAX_ATTACHMENT_SIZE_MB;
-  });
-
-  afterEach(() => {
-    process.env = originalEnv;
+    // Default: no override, env returns default 10MB
+    mockEnvConfig.getMaxSizeMB.mockImplementation((overrideMB?: number) => {
+      if (overrideMB !== undefined && overrideMB > 0) return overrideMB;
+      return 10;
+    });
+    mockEnvConfig.getMaxSizeBytes.mockImplementation((overrideMB?: number) => {
+      if (overrideMB !== undefined && overrideMB > 0) return overrideMB * 1024 * 1024;
+      return 10 * 1024 * 1024;
+    });
   });
 
   describe('getMaxAttachmentSizeMB', () => {
     it('should use explicit parameter when provided', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '5';
       const result = SizeConfigUtil.getMaxAttachmentSizeMB(15);
       expect(result).toBe(15);
+      expect(mockEnvConfig.getMaxSizeMB).toHaveBeenCalledWith(15);
     });
 
     it('should use environment variable when no parameter provided', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '7';
+      // Simulate env returning 7
+      mockEnvConfig.getMaxSizeMB.mockReturnValue(7);
+
       const result = SizeConfigUtil.getMaxAttachmentSizeMB();
       expect(result).toBe(7);
+      expect(mockEnvConfig.getMaxSizeMB).toHaveBeenCalledWith(undefined);
     });
 
     it('should use default 10MB when no config available', () => {
@@ -31,35 +39,29 @@ describe('SizeConfigUtil', () => {
       expect(result).toBe(10);
     });
 
-    it('should use default when environment variable is invalid', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = 'invalid';
-      const result = SizeConfigUtil.getMaxAttachmentSizeMB();
-      expect(result).toBe(10);
-    });
+    it('should delegate invalid/negative/zero handling to EnvConfig', () => {
+      // EnvConfig.getMaxSizeMB already handles invalid, negative, zero -> returns 10
+      mockEnvConfig.getMaxSizeMB.mockReturnValue(10);
 
-    it('should use default when environment variable is negative', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '-5';
-      const result = SizeConfigUtil.getMaxAttachmentSizeMB();
-      expect(result).toBe(10);
-    });
-
-    it('should use default when environment variable is zero', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '0';
-      const result = SizeConfigUtil.getMaxAttachmentSizeMB();
-      expect(result).toBe(10);
+      expect(SizeConfigUtil.getMaxAttachmentSizeMB()).toBe(10);
     });
   });
 
   describe('getMaxAttachmentSizeBytes', () => {
     it('should convert MB to bytes correctly', () => {
+      mockEnvConfig.getMaxSizeBytes.mockReturnValue(5 * 1024 * 1024);
+
       const result = SizeConfigUtil.getMaxAttachmentSizeBytes(5);
       expect(result).toBe(5 * 1024 * 1024);
+      expect(mockEnvConfig.getMaxSizeBytes).toHaveBeenCalledWith(5);
     });
 
     it('should use environment configuration for bytes conversion', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '3';
+      mockEnvConfig.getMaxSizeBytes.mockReturnValue(3 * 1024 * 1024);
+
       const result = SizeConfigUtil.getMaxAttachmentSizeBytes();
       expect(result).toBe(3 * 1024 * 1024);
+      expect(mockEnvConfig.getMaxSizeBytes).toHaveBeenCalledWith(undefined);
     });
 
     it('should use default 10MB in bytes when no config', () => {
@@ -85,13 +87,15 @@ describe('SizeConfigUtil', () => {
     });
 
     it('should use environment configuration when no explicit limit', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '8';
+      mockEnvConfig.getMaxSizeBytes.mockReturnValue(8 * 1024 * 1024);
+
       const result = SizeConfigUtil.isWithinSizeLimit(6 * 1024 * 1024); // 6MB vs 8MB from env
       expect(result).toBe(true);
     });
 
     it('should use environment configuration for exceeding check', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '3';
+      mockEnvConfig.getMaxSizeBytes.mockReturnValue(3 * 1024 * 1024);
+
       const result = SizeConfigUtil.isWithinSizeLimit(5 * 1024 * 1024); // 5MB vs 3MB from env
       expect(result).toBe(false);
     });
@@ -105,7 +109,8 @@ describe('SizeConfigUtil', () => {
     });
 
     it('should format message correctly using environment configuration', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '5';
+      mockEnvConfig.getMaxSizeMB.mockReturnValue(5);
+
       const sizeBytes = 8 * 1024 * 1024; // 8MB
       const result = SizeConfigUtil.getSizeExceededMessage(sizeBytes);
       expect(result).toMatch(/8\.00MB.*excede.*5\.00MB/);

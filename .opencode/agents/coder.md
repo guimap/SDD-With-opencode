@@ -1,7 +1,7 @@
 ---
 description: Executa exatamente uma task do OpenSpec em worktree isolada, usando o task.json da raiz do projeto como estado operacional, gerando testes unitários a partir de spec.md, executando apply controlado e notificando o desktop em eventos relevantes.
-mode: subagent
-hidden: true
+mode: primary
+hidden: false
 temperature: 0.2
 steps: 110
 permission:

@@ -30,7 +30,7 @@ export class MockAttachmentStorageStrategy implements IAttachmentStorageStrategy
     this.configurationValid = isValid;
   }
 
-  async save(filename: string, content: string, _overwrite: boolean = true): Promise<string> {
+  async save(filename: string, _content: string, _overwrite: boolean = true): Promise<string> {
     // Simula falha conforme configurado
     if (this.shouldFailOnSave) {
       switch (this.failureType) {

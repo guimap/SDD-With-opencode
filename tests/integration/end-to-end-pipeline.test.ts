@@ -20,6 +20,7 @@ describe('End-to-End Integration Tests - Save Attachment Pipeline', () => {
   let tempDir: string;
   let validPdfFile: string;
   let invalidPdfFile: string;
+  let originalEnv: NodeJS.ProcessEnv;
 
   beforeAll(() => {
     // Cria ambiente de teste isolado
@@ -33,25 +34,28 @@ describe('End-to-End Integration Tests - Save Attachment Pipeline', () => {
     fs.writeFileSync(invalidPdfFile, createInvalidEmailWithPdf());
   });
 
+  beforeEach(() => {
+    // Salva snapshot completo do env antes de cada teste
+    originalEnv = { ...process.env };
+  });
+
+  afterEach(() => {
+    // Restaura env após cada teste para prevenir vazamento entre testes
+    process.env = originalEnv;
+  });
+
   afterAll(() => {
     // Limpa ambiente de teste
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
   describe('Configuration Validation Scenarios', () => {
-    let originalEnv: NodeJS.ProcessEnv;
-
     beforeEach(() => {
-      originalEnv = { ...process.env };
-      // Limpa todas as variáveis de storage
+      // Limpa todas as variáveis de storage (env já foi salva pelo parent beforeEach)
       delete process.env.ATTACHMENT_SAVE_DIR;
       delete process.env.ATTACHMENT_BUCKET;
       delete process.env.ATTACHMENT_PREFIX;
       delete process.env.STORAGE_TYPE;
-    });
-
-    afterEach(() => {
-      process.env = originalEnv;
     });
 
     it('should validate storage config early in both Lambda and CLI', async () => {
@@ -106,10 +110,7 @@ describe('End-to-End Integration Tests - Save Attachment Pipeline', () => {
       process.env.MAX_ATTACHMENT_SIZE_MB = '10';
     });
 
-    afterEach(() => {
-      delete process.env.ATTACHMENT_SAVE_DIR;
-      delete process.env.MAX_ATTACHMENT_SIZE_MB;
-    });
+    // env é restaurado pelo parent afterEach
 
     it('should complete full pipeline: validate -> parse -> validate PDF -> save', async () => {
       // Given: Email com PDF válido e configuração correta
@@ -169,10 +170,6 @@ describe('End-to-End Integration Tests - Save Attachment Pipeline', () => {
       expect(config.type).toBe('s3');
       expect(config.s3?.bucket).toBe('test-bucket');
       expect(config.s3?.prefix).toBe('emails/attachments');
-
-      // Cleanup
-      delete process.env.ATTACHMENT_BUCKET;
-      delete process.env.ATTACHMENT_PREFIX;
     });
   });
 
@@ -186,10 +183,7 @@ describe('End-to-End Integration Tests - Save Attachment Pipeline', () => {
       process.env.MAX_ATTACHMENT_SIZE_MB = '10';
     });
 
-    afterEach(() => {
-      delete process.env.ATTACHMENT_SAVE_DIR;
-      delete process.env.MAX_ATTACHMENT_SIZE_MB;
-    });
+    // env é restaurado pelo parent afterEach
 
     it('should interrupt pipeline when PDF validation fails', async () => {
       // Given: Email com PDF inválido
@@ -208,7 +202,7 @@ describe('End-to-End Integration Tests - Save Attachment Pipeline', () => {
 
     it('should interrupt pipeline when size limit exceeded', async () => {
       // Given: Limite muito baixo
-      process.env.MAX_ATTACHMENT_SIZE_MB = '0.001'; // 1KB
+      process.env.MAX_ATTACHMENT_SIZE_MB = '0.00001'; // 10 bytes - menor que o arquivo de teste
       const mimeContent = fs.readFileSync(validPdfFile, 'utf-8');
 
       // When: Processa email
@@ -260,31 +254,25 @@ describe('End-to-End Integration Tests - Save Attachment Pipeline', () => {
 
     it('should propagate NotDownloadPathException correctly in both handlers', async () => {
       // Given: Configuração ausente
-      const originalEnv = { ...process.env };
       delete process.env.ATTACHMENT_SAVE_DIR;
       delete process.env.ATTACHMENT_BUCKET;
 
-      try {
-        const mimeContent = createValidEmailWithPdf();
+      const mimeContent = createValidEmailWithPdf();
 
-        // When: Processa via Lambda
-        const lambdaResult = await EmailHandler.handle({ mimeContent });
-        expect(lambdaResult.statusCode).toBe(400);
-        
-        const lambdaError = JSON.parse(lambdaResult.body);
-        expect(lambdaError.error).toContain('Configuração de storage não definida');
+      // When: Processa via Lambda
+      const lambdaResult = await EmailHandler.handle({ mimeContent });
+      expect(lambdaResult.statusCode).toBe(400);
+      
+      const lambdaError = JSON.parse(lambdaResult.body);
+      expect(lambdaError.error).toContain('Configuração de storage não definida');
 
-        // When: Processa via CLI
-        const testFile = path.join(tempDir, 'test-config-error.mime');
-        fs.writeFileSync(testFile, mimeContent);
-        const cliResult = await CliHandler.processFile(testFile);
-        
-        expect(cliResult.success).toBe(false);
-        expect(cliResult.error?.details).toContain('Configuração de storage ausente');
-      } finally {
-        // Restaura ambiente
-        process.env = originalEnv;
-      }
+      // When: Processa via CLI
+      const testFile = path.join(tempDir, 'test-config-error.mime');
+      fs.writeFileSync(testFile, mimeContent);
+      const cliResult = await CliHandler.processFile(testFile);
+      
+      expect(cliResult.success).toBe(false);
+      expect(cliResult.error?.details).toContain('Configuração de storage não definida');
     });
   });
 
@@ -297,10 +285,7 @@ describe('End-to-End Integration Tests - Save Attachment Pipeline', () => {
       process.env.MAX_ATTACHMENT_SIZE_MB = '10';
     });
 
-    afterEach(() => {
-      delete process.env.ATTACHMENT_SAVE_DIR;
-      delete process.env.MAX_ATTACHMENT_SIZE_MB;
-    });
+    // env é restaurado pelo parent afterEach
 
     it('should track processing time in results', async () => {
       // Given: Email válido

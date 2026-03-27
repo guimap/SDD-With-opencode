@@ -1,4 +1,5 @@
 import { NotDownloadPathException } from '../models/exceptions/NotDownloadPathException';
+import * as EnvConfig from '../config/EnvConfig';
 
 /**
  * Configuração de storage validada
@@ -51,16 +52,16 @@ export class ConfigurationValidationService {
    * @throws NotDownloadPathException quando configuração obrigatória está ausente
    */
   static validateStorageConfiguration(): StorageConfiguration {
-    const attachmentSaveDir = process.env.ATTACHMENT_SAVE_DIR;
-    const attachmentBucket = process.env.ATTACHMENT_BUCKET;
-    const attachmentPrefix = process.env.ATTACHMENT_PREFIX;
+    const attachmentSaveDir = EnvConfig.getAttachmentSaveDir() || undefined;
+    const attachmentBucket = EnvConfig.getAttachmentBucket() || undefined;
+    const attachmentPrefix = EnvConfig.getAttachmentPrefix() || undefined;
     
     // Prioridade para storage local se ATTACHMENT_SAVE_DIR está definida
     if (attachmentSaveDir) {
       return {
         type: 'local',
         config: {
-          saveDir: attachmentSaveDir.trim()
+          saveDir: attachmentSaveDir
         } as LocalStorageConfig
       };
     }
@@ -70,8 +71,8 @@ export class ConfigurationValidationService {
       return {
         type: 's3',
         config: {
-          bucket: attachmentBucket.trim(),
-          prefix: attachmentPrefix?.trim()
+          bucket: attachmentBucket,
+          prefix: attachmentPrefix
         } as S3StorageConfig
       };
     }
@@ -86,14 +87,14 @@ export class ConfigurationValidationService {
    * @throws NotDownloadPathException quando ATTACHMENT_SAVE_DIR está ausente
    */
   static validateLocalStorage(): LocalStorageConfig {
-    const attachmentSaveDir = process.env.ATTACHMENT_SAVE_DIR;
+    const attachmentSaveDir = EnvConfig.getAttachmentSaveDir();
     
-    if (!attachmentSaveDir || attachmentSaveDir.trim() === '') {
+    if (!attachmentSaveDir) {
       throw NotDownloadPathException.forLocalStorage();
     }
     
     return {
-      saveDir: attachmentSaveDir.trim()
+      saveDir: attachmentSaveDir
     };
   }
   
@@ -103,16 +104,16 @@ export class ConfigurationValidationService {
    * @throws NotDownloadPathException quando ATTACHMENT_BUCKET está ausente
    */
   static validateS3Storage(): S3StorageConfig {
-    const attachmentBucket = process.env.ATTACHMENT_BUCKET;
-    const attachmentPrefix = process.env.ATTACHMENT_PREFIX;
+    const attachmentBucket = EnvConfig.getAttachmentBucket();
+    const attachmentPrefix = EnvConfig.getAttachmentPrefix() || undefined;
     
-    if (!attachmentBucket || attachmentBucket.trim() === '') {
+    if (!attachmentBucket) {
       throw NotDownloadPathException.forS3Storage();
     }
     
     return {
-      bucket: attachmentBucket.trim(),
-      prefix: attachmentPrefix?.trim()
+      bucket: attachmentBucket,
+      prefix: attachmentPrefix
     };
   }
   
@@ -122,19 +123,7 @@ export class ConfigurationValidationService {
    * @returns Limite em MB (padrão 10MB se não configurado)
    */
   static validateMaxAttachmentSize(): number {
-    const maxAttachmentSizeMB = process.env.MAX_ATTACHMENT_SIZE_MB;
-    
-    if (!maxAttachmentSizeMB) {
-      return 10; // Default 10MB
-    }
-    
-    const parsed = parseInt(maxAttachmentSizeMB, 10);
-    
-    if (isNaN(parsed) || parsed <= 0) {
-      return 10; // Fallback para default em caso de valor inválido
-    }
-    
-    return parsed;
+    return EnvConfig.getMaxSizeMB();
   }
   
   /**

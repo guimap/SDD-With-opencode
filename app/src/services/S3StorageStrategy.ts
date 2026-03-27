@@ -1,6 +1,7 @@
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { IAttachmentStorageStrategy } from '../interfaces/IAttachmentStorageStrategy';
 import { NotDownloadPathException, AttachmentSaveException } from '../errors';
+import * as EnvConfig from '../config/EnvConfig';
 
 /**
  * Implementação de estratégia de storage usando S3
@@ -11,11 +12,11 @@ export class S3StorageStrategy implements IAttachmentStorageStrategy {
   private prefix: string;
 
   constructor() {
-    this.bucket = process.env.ATTACHMENT_BUCKET || '';
-    this.prefix = process.env.ATTACHMENT_PREFIX || '';
+    this.bucket = EnvConfig.getAttachmentBucket();
+    this.prefix = EnvConfig.getAttachmentPrefix();
     
     this.s3Client = new S3Client({
-      region: process.env.AWS_REGION || 'us-east-1'
+      region: EnvConfig.getAwsRegion()
     });
   }
 

@@ -1,12 +1,15 @@
 import { S3StorageStrategy } from '../S3StorageStrategy';
 import { S3Client } from '@aws-sdk/client-s3';
+import * as EnvConfig from '../../config/EnvConfig';
 
-// Mock AWS SDK
+// Mock AWS SDK and EnvConfig
 jest.mock('@aws-sdk/client-s3');
+jest.mock('../../config/EnvConfig');
+
 const mockSend = jest.fn();
+const mockedEnvConfig = EnvConfig as jest.Mocked<typeof EnvConfig>;
 
 describe('S3StorageStrategy', () => {
-  const originalEnv = process.env;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -14,16 +17,16 @@ describe('S3StorageStrategy', () => {
     (S3Client as jest.MockedClass<typeof S3Client>).mockImplementation(() => ({
       send: mockSend,
     } as any));
-  });
 
-  afterEach(() => {
-    process.env = originalEnv;
+    // Default: nothing configured
+    mockedEnvConfig.getAttachmentBucket.mockReturnValue('');
+    mockedEnvConfig.getAttachmentPrefix.mockReturnValue('');
+    mockedEnvConfig.getAwsRegion.mockReturnValue('us-east-1');
   });
 
   describe('validateConfiguration', () => {
     it('should throw NotDownloadPathException when ATTACHMENT_BUCKET is not set', () => {
-      process.env = { ...originalEnv };
-      delete process.env.ATTACHMENT_BUCKET;
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('');
 
       const strategy = new S3StorageStrategy();
       
@@ -33,10 +36,7 @@ describe('S3StorageStrategy', () => {
     });
 
     it('should return true when ATTACHMENT_BUCKET is set', () => {
-      process.env = {
-        ...originalEnv,
-        ATTACHMENT_BUCKET: 'test-bucket'
-      };
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('test-bucket');
 
       const strategy = new S3StorageStrategy();
       
@@ -44,11 +44,8 @@ describe('S3StorageStrategy', () => {
     });
 
     it('should work with optional ATTACHMENT_PREFIX', () => {
-      process.env = {
-        ...originalEnv,
-        ATTACHMENT_BUCKET: 'test-bucket',
-        ATTACHMENT_PREFIX: 'documents'
-      };
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('test-bucket');
+      mockedEnvConfig.getAttachmentPrefix.mockReturnValue('documents');
 
       expect(() => new S3StorageStrategy()).not.toThrow();
     });
@@ -58,11 +55,8 @@ describe('S3StorageStrategy', () => {
     let strategy: S3StorageStrategy;
 
     beforeEach(() => {
-      process.env = {
-        ...originalEnv,
-        ATTACHMENT_BUCKET: 'test-bucket',
-        ATTACHMENT_PREFIX: 'attachments'
-      };
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('test-bucket');
+      mockedEnvConfig.getAttachmentPrefix.mockReturnValue('attachments');
       strategy = new S3StorageStrategy();
     });
 
@@ -79,11 +73,8 @@ describe('S3StorageStrategy', () => {
     });
 
     it('should save file successfully without prefix', async () => {
-      process.env = {
-        ...originalEnv,
-        ATTACHMENT_BUCKET: 'test-bucket'
-        // No ATTACHMENT_PREFIX
-      };
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('test-bucket');
+      mockedEnvConfig.getAttachmentPrefix.mockReturnValue('');
       strategy = new S3StorageStrategy();
       
       const fileContent = Buffer.from('PDF content').toString('base64');
@@ -164,10 +155,8 @@ describe('S3StorageStrategy', () => {
     let strategy: S3StorageStrategy;
 
     beforeEach(() => {
-      process.env = {
-        ...originalEnv,
-        ATTACHMENT_BUCKET: 'test-bucket'
-      };
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('test-bucket');
+      mockedEnvConfig.getAttachmentPrefix.mockReturnValue('');
       strategy = new S3StorageStrategy();
       mockSend.mockResolvedValue({});
     });
@@ -197,11 +186,8 @@ describe('S3StorageStrategy', () => {
 
   describe('S3Client configuration', () => {
     it('should use configured AWS_REGION', () => {
-      process.env = {
-        ...originalEnv,
-        ATTACHMENT_BUCKET: 'test-bucket',
-        AWS_REGION: 'us-west-2'
-      };
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('test-bucket');
+      mockedEnvConfig.getAwsRegion.mockReturnValue('us-west-2');
 
       new S3StorageStrategy();
 
@@ -211,10 +197,8 @@ describe('S3StorageStrategy', () => {
     });
 
     it('should default to us-east-1 when AWS_REGION not set', () => {
-      process.env = {
-        ...originalEnv,
-        ATTACHMENT_BUCKET: 'test-bucket'
-      };
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('test-bucket');
+      mockedEnvConfig.getAwsRegion.mockReturnValue('us-east-1');
 
       new S3StorageStrategy();
 

@@ -2,6 +2,7 @@ import { IAttachmentStorageStrategy } from '../interfaces/IAttachmentStorageStra
 import { NotDownloadPathException } from '../interfaces/IStorageStrategy';
 import { LocalStorageStrategy } from './LocalStorageStrategy';
 import { S3StorageStrategy } from './S3StorageStrategy';
+import * as EnvConfig from '../config/EnvConfig';
 
 /**
  * Tipos de storage strategy disponíveis
@@ -31,8 +32,8 @@ export class StorageStrategySelector {
    * @throws NotDownloadPathException se nenhuma configuração válida for encontrada
    */
   static selectStrategy(): IAttachmentStorageStrategy {
-    const bucketConfig = process.env.ATTACHMENT_BUCKET;
-    const dirConfig = process.env.ATTACHMENT_SAVE_DIR;
+    const bucketConfig = EnvConfig.isS3();
+    const dirConfig = EnvConfig.isLocal();
 
     // S3 tem precedência se ambos estão configurados
     if (bucketConfig) {
@@ -84,14 +85,14 @@ export class StorageStrategySelector {
       // Valida configuração para um tipo específico
       switch (type) {
         case StorageType.LOCAL:
-          if (!process.env.ATTACHMENT_SAVE_DIR) {
+          if (!EnvConfig.isLocal()) {
             throw new NotDownloadPathException(
               'ATTACHMENT_SAVE_DIR deve estar definido para Local Storage'
             );
           }
           break;
         case StorageType.S3:
-          if (!process.env.ATTACHMENT_BUCKET) {
+          if (!EnvConfig.isS3()) {
             throw new NotDownloadPathException(
               'ATTACHMENT_BUCKET deve estar definido para S3 Storage'
             );
@@ -102,8 +103,8 @@ export class StorageStrategySelector {
       }
     } else {
       // Valida se pelo menos uma configuração está presente
-      const bucketConfig = process.env.ATTACHMENT_BUCKET;
-      const dirConfig = process.env.ATTACHMENT_SAVE_DIR;
+      const bucketConfig = EnvConfig.isS3();
+      const dirConfig = EnvConfig.isLocal();
 
       if (!bucketConfig && !dirConfig) {
         throw new NotDownloadPathException(
@@ -120,18 +121,9 @@ export class StorageStrategySelector {
    * @returns StorageType atual ou null se nenhum configurado
    */
   static getCurrentType(): StorageType | null {
-    const bucketConfig = process.env.ATTACHMENT_BUCKET;
-    const dirConfig = process.env.ATTACHMENT_SAVE_DIR;
-
-    // S3 tem precedência
-    if (bucketConfig) {
-      return StorageType.S3;
-    }
-    
-    if (dirConfig) {
-      return StorageType.LOCAL;
-    }
-    
+    const storageType = EnvConfig.getStorageType();
+    if (storageType === 's3') return StorageType.S3;
+    if (storageType === 'local') return StorageType.LOCAL;
     return null;
   }
 }

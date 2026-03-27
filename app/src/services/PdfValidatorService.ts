@@ -1,4 +1,5 @@
 import { Attachment, PdfValidationDetails } from '../models/Attachment';
+import * as EnvConfig from '../config/EnvConfig';
 
 /**
  * Serviço para validação básica de PDFs
@@ -8,15 +9,7 @@ export class PdfValidatorService {
   private readonly maxFileSize: number;
 
   constructor(maxSizeMB?: number) {
-    // Usa valor de parâmetro, ou MAX_ATTACHMENT_SIZE_MB da env, ou default 10MB
-    let sizeFromEnv = 10; // default
-    if (process.env.MAX_ATTACHMENT_SIZE_MB) {
-      const parsed = parseInt(process.env.MAX_ATTACHMENT_SIZE_MB, 10);
-      if (!isNaN(parsed) && parsed > 0) {
-        sizeFromEnv = parsed;
-      }
-    }
-    const sizeMB = maxSizeMB || sizeFromEnv;
+    const sizeMB = EnvConfig.getMaxSizeMB(maxSizeMB);
     this.maxFileSize = sizeMB * 1024 * 1024;
   }
 

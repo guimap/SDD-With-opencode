@@ -10,11 +10,13 @@ dist/
 .DS_Store
 .terraform/
 coverage/
+coverage/**/*
 terraform.tfstate
 terraform.tfstate.backup
 .terraform.lock.hcl
 .board/*/
 !.board/.gitkeep
+.nyc_output/
 
 # Environment files
 .env

@@ -22,7 +22,7 @@ class MockStorageStrategy implements IAttachmentStorageStrategy {
     return true;
   }
 
-  async save(filename: string, content: string): Promise<string> {
+  async save(filename: string, _content: string): Promise<string> {
     if (this.failNext) {
       throw new Error('Save failed');
     }

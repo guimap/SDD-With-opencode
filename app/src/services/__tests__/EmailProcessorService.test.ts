@@ -194,7 +194,7 @@ describe('EmailProcessorService', () => {
 
       (EmailParserService.parseWithValidation as jest.Mock).mockReturnValue(mockEmail);
       
-      // Mock do validator que marca como inválido
+      // Mock do validator
       const mockValidator = {
         validate: jest.fn((attachment) => {
           attachment.isValidPdf = false;
@@ -202,6 +202,18 @@ describe('EmailProcessorService', () => {
       };
       
       (PdfValidatorService as jest.Mock).mockImplementation(() => mockValidator);
+
+      // Mock específico do AttachmentSavePipeline para este teste
+      const mockSavePipeline = {
+        save: jest.fn().mockResolvedValue({
+          success: true,
+          filename: 'doc1.pdf', // Usa o primeiro PDF do mock
+          savedPath: '/mock/saved/path/doc1.pdf',
+          message: 'Arquivo salvo com sucesso'
+        })
+      };
+      
+      (AttachmentSavePipeline as jest.Mock).mockImplementation(() => mockSavePipeline);
 
       // Act
       const result = await EmailProcessorService.processEmail(mimeContent);
@@ -268,6 +280,18 @@ describe('EmailProcessorService', () => {
       
       (PdfValidatorService as jest.Mock).mockImplementation(() => mockValidator);
 
+      // Mock específico do AttachmentSavePipeline para este teste
+      const mockSavePipeline = {
+        save: jest.fn().mockResolvedValue({
+          success: true,
+          filename: "doc1.pdf", // Primeiro PDF do mock
+          savedPath: "/mock/saved/path/doc1.pdf",
+          message: "Arquivo salvo com sucesso"
+        })
+      };
+      
+      (AttachmentSavePipeline as jest.Mock).mockImplementation(() => mockSavePipeline);
+
       // Act
       const result = await EmailProcessorService.processEmail(mimeContent);
 
@@ -324,7 +348,7 @@ describe('EmailProcessorService', () => {
       const mimeContent = 'From: test@example.com\r\nSubject: Test\r\n\r\nBody';
       
       const fs = require('fs');
-      fs.readFileSync = jest.fn().mockReturnValue(mimeContent);
+      const readFileSyncSpy = jest.spyOn(fs, 'readFileSync').mockReturnValue(mimeContent);
       
       const mockEmail: Email = {
         headers: { from: 'test@example.com', to: '', subject: 'Test' },
@@ -347,7 +371,9 @@ describe('EmailProcessorService', () => {
       // Assert
       expect(result.success).toBe(true);
       expect(result.email).toEqual(mockEmail);
-      expect(fs.readFileSync).toHaveBeenCalledWith(filePath, 'utf-8');
+      expect(readFileSyncSpy).toHaveBeenCalledWith(filePath, 'utf-8');
+      
+      readFileSyncSpy.mockRestore();
     });
 
     it('deve retornar erro quando não consegue ler arquivo', async () => {
@@ -355,7 +381,7 @@ describe('EmailProcessorService', () => {
       const filePath = '/path/to/nonexistent.mime';
       
       const fs = require('fs');
-      fs.readFileSync = jest.fn().mockImplementation(() => {
+      const readFileSyncSpy = jest.spyOn(fs, 'readFileSync').mockImplementation(() => {
         throw new Error('ENOENT: no such file');
       });
 
@@ -366,6 +392,8 @@ describe('EmailProcessorService', () => {
       expect(result.success).toBe(false);
       expect(result.error).toContain('Erro ao ler arquivo');
       expect(result.error).toContain('ENOENT');
+      
+      readFileSyncSpy.mockRestore();
     });
   });
 });

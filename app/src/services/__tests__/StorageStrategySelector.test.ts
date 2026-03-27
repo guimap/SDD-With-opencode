@@ -2,24 +2,29 @@ import { StorageStrategySelector, StorageType } from '../../services/StorageStra
 import { LocalStorageStrategy } from '../../services/LocalStorageStrategy';
 import { S3StorageStrategy } from '../../services/S3StorageStrategy';
 import { NotDownloadPathException } from '../../interfaces/IStorageStrategy';
+import * as EnvConfig from '../../config/EnvConfig';
+
+jest.mock('../../config/EnvConfig');
+
+const mockedEnvConfig = EnvConfig as jest.Mocked<typeof EnvConfig>;
 
 describe('StorageStrategySelector', () => {
-  const originalEnv = process.env;
 
   beforeEach(() => {
-    // Reset environment
-    process.env = { ...originalEnv };
-    delete process.env.ATTACHMENT_BUCKET;
-    delete process.env.ATTACHMENT_SAVE_DIR;
-  });
-
-  afterAll(() => {
-    process.env = originalEnv;
+    // Default: nothing configured
+    mockedEnvConfig.isS3.mockReturnValue(false);
+    mockedEnvConfig.isLocal.mockReturnValue(false);
+    mockedEnvConfig.getStorageType.mockReturnValue(null);
+    mockedEnvConfig.getAttachmentBucket.mockReturnValue('');
+    mockedEnvConfig.getAttachmentPrefix.mockReturnValue('');
+    mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('');
+    mockedEnvConfig.getAwsRegion.mockReturnValue('us-east-1');
   });
 
   describe('selectStrategy', () => {
     it('should select S3Strategy when ATTACHMENT_BUCKET is configured', () => {
-      process.env.ATTACHMENT_BUCKET = 'test-bucket';
+      mockedEnvConfig.isS3.mockReturnValue(true);
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('test-bucket');
       
       const strategy = StorageStrategySelector.selectStrategy();
       
@@ -27,7 +32,8 @@ describe('StorageStrategySelector', () => {
     });
 
     it('should select LocalStrategy when only ATTACHMENT_SAVE_DIR is configured', () => {
-      process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
+      mockedEnvConfig.isLocal.mockReturnValue(true);
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('/tmp/attachments');
       
       const strategy = StorageStrategySelector.selectStrategy();
       
@@ -35,8 +41,10 @@ describe('StorageStrategySelector', () => {
     });
 
     it('should prefer S3Strategy when both configurations are present', () => {
-      process.env.ATTACHMENT_BUCKET = 'test-bucket';
-      process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
+      mockedEnvConfig.isS3.mockReturnValue(true);
+      mockedEnvConfig.isLocal.mockReturnValue(true);
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('test-bucket');
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('/tmp/attachments');
       
       const strategy = StorageStrategySelector.selectStrategy();
       
@@ -52,7 +60,7 @@ describe('StorageStrategySelector', () => {
 
   describe('getCurrentType', () => {
     it('should detect S3 when ATTACHMENT_BUCKET is configured', () => {
-      process.env.ATTACHMENT_BUCKET = 'test-bucket';
+      mockedEnvConfig.getStorageType.mockReturnValue('s3');
       
       const type = StorageStrategySelector.getCurrentType();
       
@@ -60,7 +68,7 @@ describe('StorageStrategySelector', () => {
     });
 
     it('should detect LOCAL when only ATTACHMENT_SAVE_DIR is configured', () => {
-      process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
+      mockedEnvConfig.getStorageType.mockReturnValue('local');
       
       const type = StorageStrategySelector.getCurrentType();
       
@@ -68,8 +76,8 @@ describe('StorageStrategySelector', () => {
     });
 
     it('should prefer S3 when both are configured', () => {
-      process.env.ATTACHMENT_BUCKET = 'test-bucket';
-      process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
+      // getStorageType returns 's3' when both are set (S3 precedence)
+      mockedEnvConfig.getStorageType.mockReturnValue('s3');
       
       const type = StorageStrategySelector.getCurrentType();
       
@@ -77,6 +85,8 @@ describe('StorageStrategySelector', () => {
     });
 
     it('should return null when no configuration is present', () => {
+      mockedEnvConfig.getStorageType.mockReturnValue(null);
+      
       const type = StorageStrategySelector.getCurrentType();
       
       expect(type).toBeNull();
@@ -85,7 +95,7 @@ describe('StorageStrategySelector', () => {
 
   describe('createStrategy', () => {
     it('should create LocalStorageStrategy for LOCAL type', () => {
-      process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('/tmp/attachments');
       
       const strategy = StorageStrategySelector.createStrategy(StorageType.LOCAL);
       
@@ -93,7 +103,7 @@ describe('StorageStrategySelector', () => {
     });
 
     it('should create S3StorageStrategy for S3 type', () => {
-      process.env.ATTACHMENT_BUCKET = 'test-bucket';
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('test-bucket');
       
       const strategy = StorageStrategySelector.createStrategy(StorageType.S3);
       
@@ -103,7 +113,8 @@ describe('StorageStrategySelector', () => {
 
   describe('validateStorageConfiguration', () => {
     it('should not throw when valid configuration exists', () => {
-      process.env.ATTACHMENT_BUCKET = 'test-bucket';
+      mockedEnvConfig.isS3.mockReturnValue(true);
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('test-bucket');
       
       expect(() => {
         StorageStrategySelector.validateStorageConfiguration();

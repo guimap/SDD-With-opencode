@@ -1,5 +1,10 @@
 import { ConfigurationValidationService } from '../ConfigurationValidationService';
 import { NotDownloadPathException } from '../../models/exceptions/NotDownloadPathException';
+import * as EnvConfig from '../../config/EnvConfig';
+
+jest.mock('../../config/EnvConfig');
+
+const mockedEnvConfig = EnvConfig as jest.Mocked<typeof EnvConfig>;
 
 /**
  * Testes unitários para ConfigurationValidationService
@@ -13,28 +18,21 @@ import { NotDownloadPathException } from '../../models/exceptions/NotDownloadPat
 
 describe('ConfigurationValidationService', () => {
   
-  // Mock das variáveis de ambiente para cada teste
-  const originalEnv = process.env;
-  
   beforeEach(() => {
-    // Reset das env vars antes de cada teste
-    process.env = { ...originalEnv };
-    delete process.env.ATTACHMENT_SAVE_DIR;
-    delete process.env.ATTACHMENT_BUCKET;
-    delete process.env.ATTACHMENT_PREFIX;
-    delete process.env.MAX_ATTACHMENT_SIZE_MB;
-  });
-  
-  afterAll(() => {
-    // Restaura env original após todos os testes
-    process.env = originalEnv;
+    // Default: nothing configured
+    mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('');
+    mockedEnvConfig.getAttachmentBucket.mockReturnValue('');
+    mockedEnvConfig.getAttachmentPrefix.mockReturnValue('');
+    mockedEnvConfig.getMaxSizeMB.mockReturnValue(10);
+    mockedEnvConfig.isLocal.mockReturnValue(false);
+    mockedEnvConfig.isS3.mockReturnValue(false);
   });
   
   describe('validateStorageConfiguration', () => {
     
     test('deve retornar configuração local quando ATTACHMENT_SAVE_DIR está definida', () => {
       // WHEN a configuração indica uso de filesystem local
-      process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('/tmp/attachments');
       
       // THEN o sistema DEVE usar o diretório definido em ATTACHMENT_SAVE_DIR
       const config = ConfigurationValidationService.validateStorageConfiguration();
@@ -46,7 +44,8 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve remover espaços em branco do ATTACHMENT_SAVE_DIR', () => {
-      process.env.ATTACHMENT_SAVE_DIR = '  /tmp/attachments  ';
+      // EnvConfig.getAttachmentSaveDir already trims, so it returns clean value
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('/tmp/attachments');
       
       const config = ConfigurationValidationService.validateStorageConfiguration();
       
@@ -55,8 +54,8 @@ describe('ConfigurationValidationService', () => {
     
     test('deve retornar configuração S3 quando ATTACHMENT_BUCKET está definida', () => {
       // WHEN a configuração indica uso de S3
-      process.env.ATTACHMENT_BUCKET = 'my-bucket';
-      process.env.ATTACHMENT_PREFIX = 'attachments/';
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('my-bucket');
+      mockedEnvConfig.getAttachmentPrefix.mockReturnValue('attachments/');
       
       // THEN o sistema DEVE usar o bucket definido em ATTACHMENT_BUCKET e prefixo opcional ATTACHMENT_PREFIX
       const config = ConfigurationValidationService.validateStorageConfiguration();
@@ -69,7 +68,8 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve retornar configuração S3 sem prefix quando não definido', () => {
-      process.env.ATTACHMENT_BUCKET = 'my-bucket';
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('my-bucket');
+      mockedEnvConfig.getAttachmentPrefix.mockReturnValue('');
       
       const config = ConfigurationValidationService.validateStorageConfiguration();
       
@@ -81,8 +81,9 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve remover espaços em branco do ATTACHMENT_BUCKET e PREFIX', () => {
-      process.env.ATTACHMENT_BUCKET = '  my-bucket  ';
-      process.env.ATTACHMENT_PREFIX = '  attachments/  ';
+      // EnvConfig already trims
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('my-bucket');
+      mockedEnvConfig.getAttachmentPrefix.mockReturnValue('attachments/');
       
       const config = ConfigurationValidationService.validateStorageConfiguration();
       
@@ -91,8 +92,8 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve priorizar local storage se ambos estão definidos', () => {
-      process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
-      process.env.ATTACHMENT_BUCKET = 'my-bucket';
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('/tmp/attachments');
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('my-bucket');
       
       const config = ConfigurationValidationService.validateStorageConfiguration();
       
@@ -101,6 +102,8 @@ describe('ConfigurationValidationService', () => {
     
     test('deve lançar NotDownloadPathException quando nenhuma configuração está disponível', () => {
       // WHEN uma variável obrigatória de storage está ausente
+      // (defaults: getAttachmentSaveDir='', getAttachmentBucket='')
+      
       // THEN o sistema DEVE lançar NotDownloadPathException
       expect(() => {
         ConfigurationValidationService.validateStorageConfiguration();
@@ -118,7 +121,7 @@ describe('ConfigurationValidationService', () => {
   describe('validateLocalStorage', () => {
     
     test('deve retornar configuração válida quando ATTACHMENT_SAVE_DIR está definida', () => {
-      process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('/tmp/attachments');
       
       const config = ConfigurationValidationService.validateLocalStorage();
       
@@ -128,7 +131,7 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve lançar NotDownloadPathException quando ATTACHMENT_SAVE_DIR não está definida', () => {
-      // WHEN ATTACHMENT_SAVE_DIR não está definida
+      // WHEN ATTACHMENT_SAVE_DIR não está definida (default empty string)
       // THEN DEVE lançar exceção NotDownloadPathException
       expect(() => {
         ConfigurationValidationService.validateLocalStorage();
@@ -143,7 +146,7 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve lançar NotDownloadPathException quando ATTACHMENT_SAVE_DIR está vazia', () => {
-      process.env.ATTACHMENT_SAVE_DIR = '';
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('');
       
       expect(() => {
         ConfigurationValidationService.validateLocalStorage();
@@ -151,7 +154,8 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve lançar NotDownloadPathException quando ATTACHMENT_SAVE_DIR só tem espaços', () => {
-      process.env.ATTACHMENT_SAVE_DIR = '   ';
+      // EnvConfig.getAttachmentSaveDir trims, so '   ' becomes ''
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('');
       
       expect(() => {
         ConfigurationValidationService.validateLocalStorage();
@@ -162,7 +166,8 @@ describe('ConfigurationValidationService', () => {
   describe('validateS3Storage', () => {
     
     test('deve retornar configuração válida quando ATTACHMENT_BUCKET está definida', () => {
-      process.env.ATTACHMENT_BUCKET = 'my-bucket';
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('my-bucket');
+      mockedEnvConfig.getAttachmentPrefix.mockReturnValue('');
       
       const config = ConfigurationValidationService.validateS3Storage();
       
@@ -173,8 +178,8 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve incluir prefix quando ATTACHMENT_PREFIX está definida', () => {
-      process.env.ATTACHMENT_BUCKET = 'my-bucket';
-      process.env.ATTACHMENT_PREFIX = 'attachments/';
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('my-bucket');
+      mockedEnvConfig.getAttachmentPrefix.mockReturnValue('attachments/');
       
       const config = ConfigurationValidationService.validateS3Storage();
       
@@ -185,7 +190,7 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve lançar NotDownloadPathException quando ATTACHMENT_BUCKET não está definida', () => {
-      // WHEN ATTACHMENT_BUCKET não está definida
+      // WHEN ATTACHMENT_BUCKET não está definida (default empty string)
       // THEN DEVE lançar exceção NotDownloadPathException
       expect(() => {
         ConfigurationValidationService.validateS3Storage();
@@ -200,7 +205,7 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve lançar NotDownloadPathException quando ATTACHMENT_BUCKET está vazia', () => {
-      process.env.ATTACHMENT_BUCKET = '';
+      mockedEnvConfig.getAttachmentBucket.mockReturnValue('');
       
       expect(() => {
         ConfigurationValidationService.validateS3Storage();
@@ -211,13 +216,15 @@ describe('ConfigurationValidationService', () => {
   describe('validateMaxAttachmentSize', () => {
     
     test('deve retornar default 10MB quando MAX_ATTACHMENT_SIZE_MB não está definida', () => {
+      mockedEnvConfig.getMaxSizeMB.mockReturnValue(10);
+      
       const maxSize = ConfigurationValidationService.validateMaxAttachmentSize();
       
       expect(maxSize).toBe(10);
     });
     
     test('deve retornar valor configurado quando MAX_ATTACHMENT_SIZE_MB é válida', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '25';
+      mockedEnvConfig.getMaxSizeMB.mockReturnValue(25);
       
       const maxSize = ConfigurationValidationService.validateMaxAttachmentSize();
       
@@ -225,7 +232,8 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve retornar default quando MAX_ATTACHMENT_SIZE_MB é inválida', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = 'abc';
+      // EnvConfig.getMaxSizeMB handles invalid values and returns default 10
+      mockedEnvConfig.getMaxSizeMB.mockReturnValue(10);
       
       const maxSize = ConfigurationValidationService.validateMaxAttachmentSize();
       
@@ -233,7 +241,7 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve retornar default quando MAX_ATTACHMENT_SIZE_MB é negativa', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '-5';
+      mockedEnvConfig.getMaxSizeMB.mockReturnValue(10);
       
       const maxSize = ConfigurationValidationService.validateMaxAttachmentSize();
       
@@ -241,7 +249,7 @@ describe('ConfigurationValidationService', () => {
     });
     
     test('deve retornar default quando MAX_ATTACHMENT_SIZE_MB é zero', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '0';
+      mockedEnvConfig.getMaxSizeMB.mockReturnValue(10);
       
       const maxSize = ConfigurationValidationService.validateMaxAttachmentSize();
       
@@ -252,8 +260,8 @@ describe('ConfigurationValidationService', () => {
   describe('validateAll', () => {
     
     test('deve retornar configuração completa quando tudo está válido', () => {
-      process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
-      process.env.MAX_ATTACHMENT_SIZE_MB = '15';
+      mockedEnvConfig.getAttachmentSaveDir.mockReturnValue('/tmp/attachments');
+      mockedEnvConfig.getMaxSizeMB.mockReturnValue(15);
       
       const config = ConfigurationValidationService.validateAll();
       
@@ -263,7 +271,7 @@ describe('ConfigurationValidationService', () => {
     
     test('deve lançar NotDownloadPathException quando storage não está configurado', () => {
       // Configuração de tamanho válida, mas storage ausente
-      process.env.MAX_ATTACHMENT_SIZE_MB = '15';
+      mockedEnvConfig.getMaxSizeMB.mockReturnValue(15);
       
       expect(() => {
         ConfigurationValidationService.validateAll();

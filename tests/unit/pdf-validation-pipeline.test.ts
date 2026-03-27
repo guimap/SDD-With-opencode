@@ -5,15 +5,18 @@ import { Email } from '../../app/src/models/Email';
 import * as os from 'os';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import * as EnvConfig from '../../app/src/config/EnvConfig';
 
 // Mock das dependências
 jest.mock('../../app/src/services/EmailParserService');
 jest.mock('../../app/src/services/PdfValidatorService');
+jest.mock('../../app/src/config/EnvConfig');
+
+const mockEnvConfig = EnvConfig as jest.Mocked<typeof EnvConfig>;
 
 describe('PDF Validation Pipeline (Task 3.2)', () => {
   let mockEmailParserService: jest.Mocked<typeof EmailParserService>;
   let mockPdfValidatorService: jest.Mocked<PdfValidatorService>;
-  const originalEnv = process.env;
   let tempDir: string;
 
   beforeEach(async () => {
@@ -22,11 +25,13 @@ describe('PDF Validation Pipeline (Task 3.2)', () => {
     // Create temp directory for tests
     tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'pdf-validation-test-'));
     
-    // Setup environment variables for storage
-    process.env = {
-      ...originalEnv,
-      ATTACHMENT_SAVE_DIR: tempDir
-    };
+    // Mock EnvConfig to provide storage configuration without mutating process.env
+    mockEnvConfig.isLocal.mockReturnValue(true);
+    mockEnvConfig.isS3.mockReturnValue(false);
+    mockEnvConfig.getStorageType.mockReturnValue('local');
+    mockEnvConfig.getAttachmentSaveDir.mockReturnValue(tempDir);
+    mockEnvConfig.getMaxSizeMB.mockReturnValue(10);
+    mockEnvConfig.getMaxSizeBytes.mockReturnValue(10 * 1024 * 1024);
     
     mockEmailParserService = EmailParserService as jest.Mocked<typeof EmailParserService>;
     mockPdfValidatorService = new PdfValidatorService() as jest.Mocked<PdfValidatorService>;
@@ -39,9 +44,6 @@ describe('PDF Validation Pipeline (Task 3.2)', () => {
     } catch {
       // Ignore cleanup errors
     }
-    
-    // Restore original environment
-    process.env = originalEnv;
   });
 
   // Helper para criar metadata válida

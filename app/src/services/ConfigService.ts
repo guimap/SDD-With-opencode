@@ -1,4 +1,5 @@
 import { NotDownloadPathException } from '../exceptions/NotDownloadPathException';
+import * as EnvConfig from '../config/EnvConfig';
 
 /**
  * Configuração de storage para attachments
@@ -31,23 +32,52 @@ export class ConfigService {
    * @throws NotDownloadPathException quando variáveis obrigatórias estão ausentes
    */
   static validateStorageConfig(envOverride?: Record<string, string | undefined>): StorageConfig {
-    const env = envOverride || process.env;
+    // When envOverride is provided, use it directly (for DI/testing)
+    if (envOverride) {
+      return this._validateFromEnvMap(envOverride);
+    }
 
-    // Configuração de tamanho máximo
-    const maxSizeMB = parseInt(env.MAX_ATTACHMENT_SIZE_MB || '10', 10);
+    // Otherwise, delegate to EnvConfig
+    const maxSizeMB = EnvConfig.getMaxSizeMB();
 
-    // Determina tipo de storage baseado na presença de variáveis
-    if (env.ATTACHMENT_SAVE_DIR) {
-      // Storage local
+    if (EnvConfig.isLocal()) {
       return {
         type: 'local',
-        local: {
-          saveDir: env.ATTACHMENT_SAVE_DIR
+        local: { saveDir: EnvConfig.getAttachmentSaveDir() },
+        maxSizeMB
+      };
+    } else if (EnvConfig.isS3()) {
+      return {
+        type: 's3',
+        s3: {
+          bucket: EnvConfig.getAttachmentBucket(),
+          prefix: EnvConfig.getAttachmentPrefix() || undefined
         },
         maxSizeMB
       };
+    } else {
+      const storageType = EnvConfig.getStorageTypeEnv();
+      if (storageType === 'local' || storageType === undefined) {
+        throw NotDownloadPathException.forLocalStorage();
+      } else {
+        throw NotDownloadPathException.forS3Storage();
+      }
+    }
+  }
+
+  /**
+   * Internal: validate from an explicit env map (used by envOverride path)
+   */
+  private static _validateFromEnvMap(env: Record<string, string | undefined>): StorageConfig {
+    const maxSizeMB = parseInt(env.MAX_ATTACHMENT_SIZE_MB || '10', 10);
+
+    if (env.ATTACHMENT_SAVE_DIR) {
+      return {
+        type: 'local',
+        local: { saveDir: env.ATTACHMENT_SAVE_DIR },
+        maxSizeMB
+      };
     } else if (env.ATTACHMENT_BUCKET) {
-      // Storage S3
       return {
         type: 's3',
         s3: {
@@ -57,7 +87,6 @@ export class ConfigService {
         maxSizeMB
       };
     } else {
-      // Nenhuma configuração encontrada
       if (env.STORAGE_TYPE === 'local' || env.STORAGE_TYPE === undefined) {
         throw NotDownloadPathException.forLocalStorage();
       } else {

@@ -4,6 +4,7 @@ import { MimeHeaderParser } from '../utils/mime-header-parser';
 import { MimeBodyExtractor } from '../utils/mime-body-extractor';
 import { MultipartDetector, MultipartPart } from '../utils/multipart-detector';
 import { AttachmentMetadataExtractor } from '../utils/attachment-metadata-extractor';
+import * as EnvConfig from '../config/EnvConfig';
 
 /**
  * Serviço para parsing de emails MIME
@@ -208,15 +209,7 @@ export class EmailParserService {
    * Valida se o email é muito grande
    */
   static validateSize(mimeContent: string, maxSizeMB?: number): void {
-    // Usa valor de parâmetro, ou MAX_ATTACHMENT_SIZE_MB da env, ou default 10MB
-    let sizeFromEnv = 10; // default
-    if (process.env.MAX_ATTACHMENT_SIZE_MB) {
-      const parsed = parseInt(process.env.MAX_ATTACHMENT_SIZE_MB, 10);
-      if (!isNaN(parsed) && parsed > 0) {
-        sizeFromEnv = parsed;
-      }
-    }
-    const sizeMB = maxSizeMB || sizeFromEnv;
+    const sizeMB = EnvConfig.getMaxSizeMB(maxSizeMB);
     
     const size = Buffer.byteLength(mimeContent, 'utf8');
     const maxSizeBytes = sizeMB * 1024 * 1024;

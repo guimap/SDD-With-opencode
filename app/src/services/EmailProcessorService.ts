@@ -98,9 +98,17 @@ export class EmailProcessorService {
       return { success: true, filename: '', savedPath: '', message: 'Nenhum PDF válido para salvar' };
     }
 
-    // Salva primeiro PDF válido
+    // Salva primeiro PDF válido e atualiza objeto
     const firstPdf = pdfAttachments[0];
-    return await savePipeline.save(firstPdf.filename, firstPdf.content);
+    const saveResult = await savePipeline.save(firstPdf.filename, firstPdf.content);
+    
+    // Atualiza o attachment com os resultados do salvamento
+    firstPdf.saved = saveResult.success;
+    if (saveResult.success) {
+      firstPdf.savedPath = saveResult.savedPath;
+    }
+    
+    return saveResult;
   }
 
   /**

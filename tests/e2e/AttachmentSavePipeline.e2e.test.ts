@@ -127,10 +127,11 @@ class RealisticLocalStorageStrategy implements IAttachmentStorageStrategy {
     this.baseDir = baseDir;
   }
 
-  validateConfiguration(): void {
+  validateConfiguration(): boolean {
     if (!this.baseDir) {
       throw new NotDownloadPathException('ATTACHMENT_SAVE_DIR está vazio ou não configurado');
     }
+    return true;
   }
 
   async save(_content: string, filename: string, _overwrite: boolean = true): Promise<string> {
@@ -180,10 +181,11 @@ class RealisticS3StorageStrategy implements IAttachmentStorageStrategy {
     this.prefix = prefix;
   }
 
-  validateConfiguration(): void {
+  validateConfiguration(): boolean {
     if (!this.bucket) {
       throw new NotDownloadPathException('ATTACHMENT_BUCKET não configurado para S3');
     }
+    return true;
   }
 
   async save(_content: string, filename: string, _overwrite: boolean = true): Promise<string> {

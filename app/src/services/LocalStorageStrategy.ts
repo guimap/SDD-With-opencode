@@ -2,6 +2,7 @@ import * as fs from 'fs/promises';
 import * as path from 'path';
 import { IAttachmentStorageStrategy } from '../interfaces/IAttachmentStorageStrategy';
 import { NotDownloadPathException, AttachmentSaveException } from '../errors';
+import * as EnvConfig from '../config/EnvConfig';
 
 /**
  * Estratégia de storage que salva attachments no filesystem local
@@ -10,7 +11,7 @@ export class LocalStorageStrategy implements IAttachmentStorageStrategy {
   private readonly saveDir: string;
 
   constructor() {
-    this.saveDir = process.env.ATTACHMENT_SAVE_DIR || '';
+    this.saveDir = EnvConfig.getAttachmentSaveDir();
   }
 
   /**

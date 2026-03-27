@@ -3,6 +3,7 @@ import { EmailProcessorService } from '../services/EmailProcessorService';
 import { Email } from '../models/Email';
 import { ConfigurationValidationService } from '../services/ConfigurationValidationService';
 import { NotDownloadPathException } from '../models/exceptions/NotDownloadPathException';
+import * as EnvConfig from '../config/EnvConfig';
 
 /**
  * Interface do resultado do CLI
@@ -46,8 +47,11 @@ export class CliHandler {
       // Lê o conteúdo do arquivo
       const mimeContent = fs.readFileSync(filePath, 'utf8');
 
+      // Lê limite de tamanho via EnvConfig
+      const maxSizeMB = EnvConfig.getMaxSizeMB();
+
       // Processa o email com validações (incluindo configuração de storage)
-      const result = await EmailProcessorService.processEmail(mimeContent);
+      const result = await EmailProcessorService.processEmail(mimeContent, maxSizeMB);
 
       if (result.success && result.email) {
         // Retorna resultado de sucesso

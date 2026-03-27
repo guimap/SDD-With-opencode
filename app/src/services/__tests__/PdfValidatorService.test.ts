@@ -1,20 +1,21 @@
 import { PdfValidatorService } from '../PdfValidatorService';
 import { Attachment } from '../../models/Attachment';
+import * as EnvConfig from '../../config/EnvConfig';
+
+jest.mock('../../config/EnvConfig');
+
+const mockedEnvConfig = EnvConfig as jest.Mocked<typeof EnvConfig>;
 
 describe('PdfValidatorService', () => {
   let service: PdfValidatorService;
-  const originalEnv = process.env;
 
   beforeEach(() => {
-    // Reset environment variables before each test
-    jest.resetModules();
-    process.env = { ...originalEnv };
-    delete process.env.MAX_ATTACHMENT_SIZE_MB;
+    // Default: getMaxSizeMB respects override, otherwise returns 10
+    mockedEnvConfig.getMaxSizeMB.mockImplementation((override?: number) => {
+      if (override !== undefined && override > 0) return override;
+      return 10;
+    });
     service = new PdfValidatorService();
-  });
-
-  afterEach(() => {
-    process.env = originalEnv;
   });
 
   describe('constructor configuration', () => {
@@ -28,7 +29,10 @@ describe('PdfValidatorService', () => {
     });
 
     it('should use MAX_ATTACHMENT_SIZE_MB from environment', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '5';
+      mockedEnvConfig.getMaxSizeMB.mockImplementation((override?: number) => {
+        if (override !== undefined && override > 0) return override;
+        return 5;
+      });
       const service = new PdfValidatorService();
       
       const valid = service.validateFileSize(5 * 1024 * 1024); // 5MB
@@ -39,7 +43,10 @@ describe('PdfValidatorService', () => {
     });
 
     it('should use constructor parameter over environment variable', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = '5';
+      mockedEnvConfig.getMaxSizeMB.mockImplementation((override?: number) => {
+        if (override !== undefined && override > 0) return override;
+        return 5;
+      });
       const service = new PdfValidatorService(15); // 15MB via parameter
       
       const valid = service.validateFileSize(15 * 1024 * 1024); // 15MB
@@ -50,7 +57,8 @@ describe('PdfValidatorService', () => {
     });
 
     it('should handle invalid environment variable gracefully', () => {
-      process.env.MAX_ATTACHMENT_SIZE_MB = 'invalid';
+      // EnvConfig.getMaxSizeMB handles invalid values and returns default 10
+      mockedEnvConfig.getMaxSizeMB.mockReturnValue(10);
       const service = new PdfValidatorService();
       
       // Should fall back to default 10MB
@@ -59,6 +67,10 @@ describe('PdfValidatorService', () => {
     });
 
     it('should use custom size for error messages', () => {
+      mockedEnvConfig.getMaxSizeMB.mockImplementation((override?: number) => {
+        if (override !== undefined && override > 0) return override;
+        return 10;
+      });
       const service = new PdfValidatorService(3); // 3MB
       const message = service.getSizeErrorMessage(4 * 1024 * 1024); // 4MB
       expect(message).toMatch(/excede o limite de 3\.\d+MB/);
@@ -142,7 +154,6 @@ describe('PdfValidatorService', () => {
 
     it('should throw standard error message on validation failure', () => {
       // Simula erro forçando uma exceção interna
-      // Mocka o método privado validatePdfSignature para lançar exceção
       jest.spyOn(service as any, 'validatePdfSignature').mockImplementation(() => {
         throw new Error('Internal validation error');
       });
@@ -198,6 +209,10 @@ describe('PdfValidatorService', () => {
     });
 
     it('should respect custom size limit', () => {
+      mockedEnvConfig.getMaxSizeMB.mockImplementation((override?: number) => {
+        if (override !== undefined && override > 0) return override;
+        return 10;
+      });
       const customService = new PdfValidatorService(5); // 5MB limit
       
       const valid = customService.validateFileSize(5 * 1024 * 1024); // 5MB
@@ -216,6 +231,10 @@ describe('PdfValidatorService', () => {
     });
 
     it('should format size error message with custom limit', () => {
+      mockedEnvConfig.getMaxSizeMB.mockImplementation((override?: number) => {
+        if (override !== undefined && override > 0) return override;
+        return 10;
+      });
       const customService = new PdfValidatorService(7); // 7MB limit
       const message = customService.getSizeErrorMessage(8 * 1024 * 1024);
       expect(message).toMatch(/8\.\d+MB/);
@@ -225,7 +244,6 @@ describe('PdfValidatorService', () => {
 
   describe('error handling scenarios', () => {
     it('should handle unexpected errors with standard message', () => {
-      // Mocka validatePdfSignature para lançar exceção
       jest.spyOn(service as any, 'validatePdfSignature').mockImplementation(() => {
         throw new Error('Unexpected error during validation');
       });
@@ -244,7 +262,6 @@ describe('PdfValidatorService', () => {
     });
 
     it('should include original error message in exception', () => {
-      // Mocka validateMimeType para lançar exceção
       jest.spyOn(service as any, 'validateMimeType').mockImplementation(() => {
         throw new Error('MIME type validation failed');
       });

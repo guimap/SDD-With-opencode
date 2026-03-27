@@ -1,14 +1,18 @@
+// Mock fs module before any imports
+jest.mock('fs');
+
 import * as fs from 'fs';
 import { CliHandler } from '../../app/src/handlers/cli';
 import { EmailParserService } from '../../app/src/services/EmailParserService';
 
-// Mock do fs para testes
-jest.mock('fs');
+// Get the mocked fs
+const mockFs = fs as jest.Mocked<typeof fs>;
 
 describe('CliHandler - Tratamento de Erros', () => {
-  const originalEnv = process.env;
+  let originalEnv: NodeJS.ProcessEnv;
   
   beforeEach(() => {
+    originalEnv = { ...process.env };
     jest.clearAllMocks();
     
     // Setup env vars necessárias para validação de configuração
@@ -16,7 +20,7 @@ describe('CliHandler - Tratamento de Erros', () => {
     process.env.ATTACHMENT_SAVE_DIR = '/tmp/attachments';
   });
   
-  afterAll(() => {
+  afterEach(() => {
     process.env = originalEnv;
   });
 
@@ -24,7 +28,7 @@ describe('CliHandler - Tratamento de Erros', () => {
     it('deve retornar erro com mensagem padrão quando arquivo não existe', async () => {
       // Arrange
       const filePath = '/path/to/nonexistent.mime';
-      (fs.existsSync as jest.Mock).mockReturnValue(false);
+      mockFs.existsSync.mockReturnValue(false);
 
       // Act
       const result = await CliHandler.processFile(filePath);
@@ -41,8 +45,8 @@ describe('CliHandler - Tratamento de Erros', () => {
       // Arrange
       const filePath = '/path/to/malformed.mime';
       const malformedContent = 'Este não é um email MIME válido!';
-      (fs.existsSync as jest.Mock).mockReturnValue(true);
-      (fs.readFileSync as jest.Mock).mockReturnValue(malformedContent);
+      mockFs.existsSync.mockReturnValue(true);
+      mockFs.readFileSync.mockReturnValue(malformedContent);
 
       // Mock do serviço para lançar exceção
       jest.spyOn(EmailParserService, 'parseWithValidation').mockImplementation(() => {
@@ -63,8 +67,8 @@ describe('CliHandler - Tratamento de Erros', () => {
       // Arrange
       const filePath = '/path/to/large.mime';
       const largeContent = 'A'.repeat(11 * 1024 * 1024); // 11MB
-      (fs.existsSync as jest.Mock).mockReturnValue(true);
-      (fs.readFileSync as jest.Mock).mockReturnValue(largeContent);
+      mockFs.existsSync.mockReturnValue(true);
+      mockFs.readFileSync.mockReturnValue(largeContent);
 
       // Mock do serviço para lançar exceção de tamanho
       jest.spyOn(EmailParserService, 'parseWithValidation').mockImplementation(() => {
@@ -85,8 +89,8 @@ describe('CliHandler - Tratamento de Erros', () => {
       // Arrange
       const filePath = '/path/to/invalid-encoding.mime';
       const invalidEncodingContent = 'Invalid UTF-8 content';
-      (fs.existsSync as jest.Mock).mockReturnValue(true);
-      (fs.readFileSync as jest.Mock).mockReturnValue(invalidEncodingContent);
+      mockFs.existsSync.mockReturnValue(true);
+      mockFs.readFileSync.mockReturnValue(invalidEncodingContent);
 
       // Mock do serviço para lançar exceção de encoding
       jest.spyOn(EmailParserService, 'parseWithValidation').mockImplementation(() => {
@@ -113,8 +117,8 @@ Content-Type: text/plain
 
 This is a test email body.`;
 
-      (fs.existsSync as jest.Mock).mockReturnValue(true);
-      (fs.readFileSync as jest.Mock).mockReturnValue(validContent);
+      mockFs.existsSync.mockReturnValue(true);
+      mockFs.readFileSync.mockReturnValue(validContent);
 
       const mockEmail = {
         headers: {
@@ -148,8 +152,8 @@ This is a test email body.`;
     it('deve capturar erros não esperados e retornar mensagem padrão', async () => {
       // Arrange
       const filePath = '/path/to/file.mime';
-      (fs.existsSync as jest.Mock).mockReturnValue(true);
-      (fs.readFileSync as jest.Mock).mockImplementation(() => {
+      mockFs.existsSync.mockReturnValue(true);
+      mockFs.readFileSync.mockImplementation(() => {
         throw new Error('Unexpected file system error');
       });
 
