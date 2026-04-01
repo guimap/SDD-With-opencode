@@ -5,9 +5,10 @@
   "main": "app/src/handlers/lambda.js",
   "scripts": {
     "build": "tsc",
-    "invoke": "node scripts/invoke.js",
-    "invoke:example": "node scripts/invoke.js examples/email-with-pdf.mime",
-    "invoke:local": "node scripts/invoke.js",
+    "invoke": "npx ts-node scripts/invoke.ts",
+    "invoke:example": "npx ts-node scripts/invoke.ts examples/email-with-pdf.mime",
+    "invoke:local": "npx ts-node --env-file=.env scripts/invoke.ts",
+    "openspec:tools": "npx ts-node scripts/test-openspec-tools.ts",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",

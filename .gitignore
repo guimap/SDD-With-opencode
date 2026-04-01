@@ -17,7 +17,8 @@ terraform.tfstate.backup
 .board/*/
 !.board/.gitkeep
 .nyc_output/
-
+tmp/**/*
+tmp/
 # Environment files
 .env
 .env.local

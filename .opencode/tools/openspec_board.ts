@@ -327,7 +327,7 @@ async function fetchCliPayloads(projectRoot: string, changeId?: string) {
 
     const showResult = await run(
         "openspec",
-        ["show", resolvedChangeId, "--json", "--no-interactive"],
+        ["show", resolvedChangeId, "--json", "--no-interactive", "--type", "change"],
         projectRoot
     )
     if (!showResult.ok || !showResult.stdout) {
@@ -549,7 +549,7 @@ export const fetch_change_from_cli = tool({
             show: payloads.showJson,
             instructionsApply: payloads.applyJson,
             commandsUsed: [
-                `openspec show ${payloads.changeId} --json --no-interactive`,
+                `openspec show ${payloads.changeId} --json --no-interactive --type change`,
                 `openspec status --change ${payloads.changeId} --json`,
                 `openspec instructions apply --change ${payloads.changeId} --json`,
             ],
@@ -604,7 +604,7 @@ export const sync_from_cli = tool({
             tasks: [],
             openspec: {
                 commandsUsed: [
-                    `openspec show ${payloads.changeId} --json --no-interactive`,
+                    `openspec show ${payloads.changeId} --json --no-interactive --type change`,
                     `openspec status --change ${payloads.changeId} --json`,
                     `openspec instructions apply --change ${payloads.changeId} --json`,
                 ],
@@ -657,7 +657,7 @@ export const sync_from_cli = tool({
                 openspecSource: {
                     origin: "cli",
                     extractedFrom: [
-                        "openspec show --json",
+                        "openspec show --json --type change",
                         "openspec instructions apply --json",
                     ],
                 },

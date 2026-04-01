@@ -5,5 +5,27 @@
      "agent": "executor",
 "template": "Verifique se existem atividades para serem feitas, caso tenha atividades em running, verifique se os agentes estão alives, caso não estejam, crie novos agentes para continuar de onde pararam"
    }
+  },
+  "provider": {
+    "xiaomi": {
+      "name": "@XIAOMI",
+      "options": {
+        "baseURL": "https://api.xiaomimimo.com/v1",
+        "apiKey": "{env:XIAOMI_SECRET}"
+      },
+        
+      "models": {
+        "mimo-v2-pro": {
+           "name": "Xiaomi MiMo V2 Pro",
+           "options": {
+              "textVerbosity": "low",
+              "thinking": {
+                "type": "disabled"
+              }
+           }
+        }
+        }
+      }
   }
+
 }

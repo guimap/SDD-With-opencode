@@ -1,2 +1,0 @@
-2026-03-23T23:46:54.468Z [INFO] [coder] Iniciando task 7.3: Criar exemplos de arquivos MIME: malformed-email.mime
-2026-03-23T23:50:08.746Z [INFO] [coder] Task 7.3 concluída com sucesso. Criados 8 exemplos de emails MIME malformados: missing-headers.mime, malformed-boundary.mime, invalid-encoding.mime, invalid-structure.mime, invalid-pdf.mime, truncated-email.mime, empty-email.mime, large-email.mime

@@ -1,2 +1,0 @@
-2026-03-23T23:51:10.932Z [INFO] [coder] Iniciando task 8.1: Configurar main.tf com Lambda básica
-2026-03-23T23:55:33.154Z [INFO] [coder] Task 8.1 concluída com sucesso. Commit: 7466c1300e0c621b464fe0ab03c958a37e8d76d8. Configuração Terraform básica criada com recursos: Lambda function, IAM role, CloudWatch logs, variáveis e outputs.

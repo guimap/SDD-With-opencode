@@ -12,17 +12,19 @@ export class MimeHeaderParser {
     let currentValue = '';
 
     for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
+      const rawLine = lines[i];
+      const trimmedLine = rawLine.trim();
       
       // Fim dos headers (linha vazia)
-      if (line === '') {
+      if (trimmedLine === '') {
         break;
       }
 
-      // Header continuado (começa com espaço ou tab)
-      if (line.startsWith(' ') || line.startsWith('\t')) {
+      // Header continuado (linha original começa com espaço ou tab)
+      // RFC 2822: Headers podem continuar em múltiplas linhas se começarem com whitespace
+      if (rawLine.startsWith(' ') || rawLine.startsWith('\t')) {
         if (currentHeader) {
-          currentValue += ' ' + line.trim();
+          currentValue += ' ' + trimmedLine;
         }
         continue;
       }
@@ -33,10 +35,10 @@ export class MimeHeaderParser {
       }
 
       // Novo header
-      const colonIndex = line.indexOf(':');
+      const colonIndex = trimmedLine.indexOf(':');
       if (colonIndex > 0) {
-        currentHeader = line.substring(0, colonIndex).trim();
-        currentValue = line.substring(colonIndex + 1).trim();
+        currentHeader = trimmedLine.substring(0, colonIndex).trim();
+        currentValue = trimmedLine.substring(colonIndex + 1).trim();
       } else {
         currentHeader = '';
         currentValue = '';

@@ -1297,6 +1297,145 @@ Este projeto serve como template base. Ao contribuir:
 4. Mantenha cobertura de testes adequada
 5. Siga os padrões TypeScript do projeto
 
+## 🧠 O Que Este Projeto Ensina
+
+A analise completa da estrutura revelou varios conceitos e padroes aplicados neste projeto. Abaixo estao os principais aprendizados.
+
+### Padroes de Design Aplicados
+
+#### Strategy Pattern (Armazenamento de Anexos)
+O projeto usa o **padrao Strategy** para abstrair o armazenamento de anexos. A interface `IAttachmentStorageStrategy` define o contrato (`save`, `validateConfiguration`), e duas implementacoes concretas atendem a esse contrato:
+
+- **`LocalStorageStrategy`** -- Salva no filesystem local com sanitizacao de nomes (protecao contra path traversal)
+- **`S3StorageStrategy`** -- Salva no S3 via `PutObjectCommand` com prefixo opcional
+
+O `StorageStrategySelector` atua como **Factory**, selecionando a estrategia correta baseado em variaveis de ambiente (`ATTACHMENT_BUCKET` tem precedencia sobre `ATTACHMENT_SAVE_DIR`).
+
+#### Pipeline Pattern (Processamento de Anexos)
+O `AttachmentSavePipeline` implementa um **pipeline fail-fast**: processa anexos PDF validos em sequencia e interrompe no primeiro erro. A interface generica `IPipeline<TInput, TOutput>` com `execute()`, `addStep()` e `validate()` permite extensao futura (retry, fallback).
+
+#### Facade Pattern (Orquestracao)
+O `EmailProcessorService` atua como **Facade**, orquestrando todo o fluxo:
+1. Validacao de configuracao
+2. Parse do MIME
+3. Validacao de PDFs
+4. Salvamento via pipeline
+
+O caller ve uma chamada simples (`processEmail()`), sem conhecer a complexidade interna.
+
+#### Dual Entry Points (Lambda + CLI)
+O `EmailHandler` suporta dois pontos de entrada (`lambdaHandler` e `process`), ambos validando configuracao antes de processar. O `CliHandler` adiciona formatacao de output para terminal.
+
+### Arquitetura em Camadas
+
+```
+Handlers  -->  Services  -->  Utils / Models
+   |              |
+   |              +--> Pipelines  -->  Strategies (Local / S3)
+   |
+   +--> ConfigurationValidationService (pre-flight checks)
+```
+
+Cada camada tem responsabilidade unica. Dependencias apontam para baixo. Handlers nunca acessam utils diretamente -- passam por services.
+
+### Configuracao Centralizada Para Testes
+
+O modulo `EnvConfig` foi projetado especificamente para **testabilidade**: cada funcao le `process.env` em tempo de execucao (sem cache). Isso permite `jest.mock()` granular por funcao, sem necessidade de mutar `process.env` nos testes.
+
+### Tratamento de Excecoes Estruturado
+
+Hierarquia de excecoes customizadas:
+- `NotDownloadPathException` -- Configuracao de armazenamento ausente
+- `AttachmentSaveException` -- Falha ao salvar arquivo
+
+Ambas capturam stack trace e carregam metadados estruturados (`storageType`, `missingVariable`, `filename`).
+
+Mensagem padronizada do projeto:
+```
+"Erro XPTO ocorrido, DEVEMOS lidar com exceção"
+```
+Esta mensagem e uma **clausula contratual da especificacao** -- nao e arbitraria.
+
+### SDD (Specification-Driven Development)
+
+Este projeto demonstra SDD na pratica:
+
+1. **Especificacao como fonte da verdade** -- Todos os comportamentos rastreiam para `openspec/specs/*/spec.md`
+2. **Cenarios estruturados** -- Requisitos usam formato WHEN/THEN/AND com verbos normativos (SHALL, DEVE, MUST)
+3. **Testes derivados de specs** -- O agente Coder gera testes a partir dos cenarios da spec, nao do codigo
+4. **Mudancas como deltas datados** -- Alteracoes sao arquivadas com data (`2026-03-25-...`, `2026-03-26-...`), criando trilha de auditoria
+5. **Se spec esta incompleta, spec e atualizada** -- Nunca se implementa comportamento nao documentado na spec
+
+### Pipeline de Agentes IA (OpenCode)
+
+O projeto configura 5 agentes que implementam o ciclo SDD:
+
+```
+Orquestrador  -->  Executor  -->  Coder(s) [paralelo em worktrees]
+     |               |
+     |               +--> Monitor
+     |
+     v
+  Agregador  [merge + archive]
+```
+
+| Agente | Funcao | Temperatura |
+|--------|--------|-------------|
+| Orquestrador | Extrai tasks das specs, monta board | 0.1 |
+| Executor | Gerencia worktrees, despacha Coders | 0.1 |
+| Coder | Implementa 1 task, gera tests da spec | 0.2 |
+| Agregador | Consolida branches, faz mergeback | 0.1 |
+| Monitor | Observa execucao, reporta status | 0.1 |
+
+**Regra fundamental do Coder**: "OpenSpec is the single source of truth, not task.json."
+
+### Estrategia de Testes
+
+| Categoria | Localizacao | Objetivo |
+|-----------|-------------|----------|
+| Unit | `app/src/**/__tests__/` + `tests/unit/` | Comportamento isolado com mocks |
+| Integration | `tests/integration/` | Interacao multi-servico, I/O real |
+| E2E | `tests/e2e/` | Pipeline completo: MIME -> arquivo salvo |
+| Handler | `tests/handlers/` | Comportamento Lambda/CLI |
+| CLI | `tests/cli/` | Invocacao de scripts |
+
+**Padroes de teste**:
+- `Arrange/Act/Assert` estrito
+- `fs.mkdtemp()` para isolamento de filesystem
+- Snapshot/restore de `process.env` por teste
+- Factories de dados de teste (`createValidEmailWithPdf()`)
+
+### Arquivo de Configuracao OpenSpec
+
+O `openspec/config.yaml` define o contexto para os agentes IA:
+- Stack: TypeScript, Node.js, Terraform, AWS Lambda
+- Linguagem dos artefatos: Portugues
+- Estrutura obrigatoria de diretorios
+- Convencoes de commit
+
+### Specs Ativas
+
+1. **email-processing** -- Parse MIME, extrair headers/body/anexos, persistir PDFs
+2. **save-email-attachments** -- Persistencia com selecao de estrategia, fail-fast, limites de tamanho
+3. **parse-pipeline** -- Pipeline de parse produzindo `ParsedPayload` tipado
+4. **parse-validation-pipeline** -- Pipeline de validacao separado, contrato tipado entre parse/validacao
+
+### Resumo de Conceitos
+
+| Conceito | Onde Aplicado |
+|----------|---------------|
+| Strategy Pattern | `LocalStorageStrategy`, `S3StorageStrategy`, `StorageStrategySelector` |
+| Pipeline Pattern | `AttachmentSavePipeline`, `IPipeline` |
+| Facade Pattern | `EmailProcessorService` |
+| Factory Pattern | `StorageStrategySelector.createStrategy()` |
+| Fail-Fast | Pipeline interrompe no primeiro erro |
+| Contract-Driven | Erros padronizados vem da spec |
+| SDD | Specs -> Tasks -> Tests -> Code |
+| Multi-Agent | Orquestrador -> Executor -> Coder -> Agregador |
+| Testability by Design | `EnvConfig` sem cache, mocking granular |
+
+---
+
 ## 📄 Licença
 
 MIT
